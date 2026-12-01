@@ -95,8 +95,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .notelegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin:0 0 14px}
 .notelegend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;font-style:normal}
 .files{font-size:.85rem;color:var(--muted);margin:6px 0 0;padding-left:18px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
-@media (max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.flow{max-width:760px;margin:0 auto}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.note .fix{display:block;margin-top:4px;font-size:.88rem}
 section.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px}
 h2{font-family:var(--f-display);font-size:1.15rem;margin:0 0 4px}
 .sub{color:var(--muted);font-size:.88rem;margin:0 0 14px}
@@ -121,7 +122,6 @@ textarea{min-height:64px;resize:vertical}
 .yn input:checked+label{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
 .yn input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
 
-aside.review{position:sticky;top:12px}
 .note{border-left:4px solid var(--info);background:var(--info-soft);padding:12px 14px;border-radius:0 6px 6px 0;font-size:.95rem}
 .note.warn{border-color:var(--warn);background:var(--warn-soft)}
 .note.ok{border-color:var(--ok);background:var(--ok-soft)}
@@ -154,7 +154,7 @@ footer{margin-top:28px;font-size:.8rem;color:var(--muted);border-top:1px solid v
 </head>
 <body>
 
-<div class="protobar" role="alert"><b>PROTOTYPE</b>Class demo by CS4535 Team 4. This is not an official court website. Do not enter real names, addresses or case details. Nothing is saved or filed.</div>
+<div class="protobar" role="alert"><b>PROTOTYPE</b>Class demo, not a court website. Use example info only. Nothing is filed.</div>
 <header class="agency">
   <div class="in">
     <div class="brand"><span>Petition Review<small>Self-Service Legal Center · class prototype</small></span></div>
@@ -179,70 +179,69 @@ footer{margin-top:28px;font-size:.8rem;color:var(--muted);border-top:1px solid v
 <div class="wrap">
 
   <!-- PETITIONER VIEW -->
-  <div id="view-pet">
-    <ol class="steps" aria-label="Where you are in filing">
-      <li class="done">Fill out the petition form</li>
-      <li class="here" aria-current="step">Check before you sign</li>
-      <li>Sign and file</li>
+  <!-- Team 3 feedback: one panel per screen, less text. The petitioner view is three short screens instead of side-by-side panels. -->
+  <div id="view-pet" class="flow">
+    <ol class="steps" id="petsteps" aria-label="Steps">
+      <li>Your petition</li>
+      <li>Safety questions</li>
+      <li>Before you sign</li>
     </ol>
-    <p class="intro">You have filled out your petition. Before you sign, look over the "Before you sign" notes. They point out things you may want to add or move. <b>They are optional. You can file either way.</b></p>
-    <div class="grid">
+
+    <section class="panel" data-screen="0">
+      <h2>Your petition</h2>
+      <p class="sub">Example data is filled in.</p>
       <div class="stack">
-        <section class="panel">
-          <h2>Your petition</h2>
-          <p class="sub">Preview step, after the form is filled out and before signing. Example data is filled in.</p>
-          <div class="stack">
-            <div>
-              <label class="lbl" for="ground">What is this petition based on?<span class="hint">Question 1 on the court's form, PO-0100.</span></label>
-              <select id="ground">
-                <option value="stalking" selected>I am or have been a victim of stalking</option>
-                <option value="dv">I am or have been a victim of domestic or family violence</option>
-                <option value="sa">I am or have been a victim of a sex offense</option>
-                <option value="harass">I am or have been a victim of repeated acts of harassment</option>
-              </select>
-            </div>
-            <div>
-              <div class="lbl">Incidents<span class="hint">Question 8 on PO-0100: the date, place, what happened, and who was there for each incident.</span></div>
-              <div id="incidents" class="stack"></div>
-              <button class="btn link" id="add-inc" type="button">+ Add another incident</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <h2>Safety questions</h2>
-          <p class="sub">Your answers are shown to court staff as you give them. They do not change whether your petition is accepted.</p>
-          <div id="questions"></div>
-        </section>
+        <div>
+          <label class="lbl" for="ground">What is this petition based on?<span class="hint">PO-0100, Question 1</span></label>
+          <select id="ground">
+            <option value="stalking" selected>I am or have been a victim of stalking</option>
+            <option value="dv">I am or have been a victim of domestic or family violence</option>
+            <option value="sa">I am or have been a victim of a sex offense</option>
+            <option value="harass">I am or have been a victim of repeated acts of harassment</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl">Incidents<span class="hint">PO-0100, Question 8</span></div>
+          <div id="incidents" class="stack"></div>
+          <button class="btn link" id="add-inc" type="button">+ Add another incident</button>
+        </div>
       </div>
+      <div class="nav"><span></span><button class="btn primary" data-go="1" type="button">Next</button></div>
+    </section>
 
-      <aside class="review panel">
-        <h2>Before you sign</h2>
-        <p class="sub">These are notes, not requirements. You can file either way.</p>
-        <div class="notelegend" aria-label="What the colors mean">
-          <span><i style="background:var(--info)"></i>Blue: something may be missing</span>
-          <span><i style="background:var(--warn)"></i>Yellow: privacy, info the other party could see</span>
-          <span><i style="background:var(--ok)"></i>Green: nothing to check</span>
-        </div>
-        <div id="notes" class="stack"></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
-          <button class="btn primary" id="submit" type="button">Continue to sign and file</button>
-          <button class="btn" id="reset" type="button">Reset example</button>
-        </div>
-        <p class="fine" style="margin-top:12px">This tool does not give legal advice or tell you whether you will get an order.</p>
-      </aside>
-    </div>
+    <section class="panel" data-screen="1" hidden>
+      <h2>Safety questions</h2>
+      <p class="sub">Unsure is always okay. Answers don't affect whether your petition is accepted.</p>
+      <div id="questions"></div>
+      <div class="nav"><button class="btn" data-go="0" type="button">Back</button><button class="btn primary" data-go="2" type="button">Next</button></div>
+    </section>
+
+    <section class="panel" data-screen="2" hidden>
+      <h2>Before you sign</h2>
+      <p class="sub">Suggestions only. You can file either way.</p>
+      <div class="notelegend" aria-label="What the colors mean">
+        <span><i style="background:var(--info)"></i>May be missing</span>
+        <span><i style="background:var(--warn)"></i>Privacy</span>
+        <span><i style="background:var(--ok)"></i>All set</span>
+      </div>
+      <div id="notes" class="stack"></div>
+      <div class="nav">
+        <button class="btn" data-go="1" type="button">Back</button>
+        <span style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="reset" type="button">Reset example</button><button class="btn primary" id="submit" type="button">Continue to sign and file</button></span>
+      </div>
+      <p class="fine" style="margin-top:12px">Not legal advice.</p>
+    </section>
   </div>
 
   <!-- STAFF VIEW -->
   <div id="view-staff" hidden>
     <section class="panel" style="margin-bottom:16px">
       <h2>Incoming petitions</h2>
-      <p class="sub" style="margin:0">Always listed in the order received. Flags never reorder or hide a petition. Select a row to see the petitioner's answers.</p>
+      <p class="sub" style="margin:0">In the order received. Flags never reorder or hide a petition. Click a row for details.</p>
     </section>
     <div class="legend">
-      <span><span class="chip warn">Review promptly</span> petitioner answered yes to a safety question</span>
-      <span><span class="chip info">Completeness</span> something may be missing</span>
+      <span><span class="chip warn">Review promptly</span> a safety answer was yes</span>
+      <span><span class="chip info">Completeness</span> may be missing</span>
     </div>
     <div class="tablewrap">
       <table>
@@ -252,29 +251,29 @@ footer{margin-top:28px;font-size:.8rem;color:var(--muted);border-top:1px solid v
     </div>
   </div>
 
-  <footer><p class="proto" role="note">Prototype · class demo · not an official court website</p>CS4535 Team 4 class project. Not affiliated with or endorsed by any court. Prototype checks are simple rules. In the full design, an LLM reads only the incident descriptions to pull out dates, places and separate incidents. Statute reference: <span class="cite">IC 35-45-10-1</span> (stalking definition). Field wording follows the Indiana Office of Judicial Administration's <a href="https://www.in.gov/courts/iocs/publications/po-forms/">Petition for an Order for Protection, PO-0100 (rev. 07/2026)</a> and Confidential Form, PO-0104.</footer>
+  <footer><p class="proto" role="note">Prototype · class demo · not an official court website</p>CS4535 Team 4 class project, not affiliated with any court. Wording follows Indiana's <a href="https://www.in.gov/courts/iocs/publications/po-forms/">PO-0100 (rev. 07/2026) and PO-0104</a>.</footer>
 </div>
 <div class="demo" id="demo" role="dialog" aria-modal="true" aria-labelledby="demo-title">
   <div class="demobox">
     <p class="proto" role="note">Prototype · class demo · not an official court website · example data only</p>
     <div class="demohead"><h2 id="demo-title">See how it works in 30 seconds</h2></div>
     <div class="stage" aria-live="polite">
-      <div class="scene" data-cap="1. You fill out the petition the way you normally would. Dates, places and who was there come from the court's form, PO-0100.">
+      <div class="scene" data-cap="1. Fill out your petition as usual.">
         <div class="mlabel">Place</div><div class="mfield">Outside my job</div>
         <div class="mlabel">What happened</div><div class="mfield caret" id="typed" style="min-height:92px"></div>
       </div>
-      <div class="scene" data-cap="2. Before you sign, short notes point out what you may want to add or move. They are optional. You can file either way.">
-        <div class="note mnote"><b>You may want to check</b>Incident 1 has no date. Approximate is fine.</div>
-        <div class="note warn mnote"><b>Privacy</b>This looks like a phone number. It can go on the Confidential Form, PO-0104, instead.</div>
-        <div class="note mnote"><b>You may want to check</b>Stalking involves repeated conduct. If more than one incident happened, add each one.</div>
-      </div>
-      <div class="scene" data-cap="3. You answer a few safety questions with Yes, No or Unsure. Unsure is always okay.">
+      <div class="scene" data-cap="2. Answer a few safety questions. Unsure is always okay.">
         <div class="mlabel">Did an incident happen in the last 3 days?</div>
         <div class="myn"><span class="pick">Yes</span><span>No</span><span>Unsure</span></div>
         <div class="mlabel">Does the person have access to a gun or other weapon?</div>
         <div class="myn"><span>Yes</span><span>No</span><span class="pick" style="animation-delay:1.6s">Unsure</span></div>
       </div>
-      <div class="scene" data-cap="4. Court staff see a Review promptly tag. The queue stays in the order received. Flags never reorder or hide a petition.">
+      <div class="scene" data-cap="3. Short notes show what you may want to add. They're optional.">
+        <div class="note mnote"><b>You may want to check</b>Incident 1 has no date. Approximate is fine.</div>
+        <div class="note warn mnote"><b>Privacy</b>Looks like a phone number. Put it on PO-0104 instead.</div>
+        <div class="note mnote"><b>You may want to check</b>Stalking means repeated conduct. Add each incident.</div>
+      </div>
+      <div class="scene" data-cap="4. Court staff see a Review promptly tag. The queue order never changes.">
         <div class="mrow"><b>09:12</b><span>PO-1041</span><span>Domestic/family violence</span></div>
         <div class="mrow"><b>09:40</b><span>PO-1042</span><span>Harassment</span></div>
         <div class="mrow"><b>10:05</b><span>PO-1043</span><span>Stalking</span></div>
@@ -327,17 +326,17 @@ function completeness(p){
   const out=[];
   const filled=p.incidents.filter(i=>i.what.trim());
   if(p.ground==="stalking" && filled.length<2)
-    out.push({kind:"info",short:"Stalking: 1 incident",
-      text:`Stalking under <span class="cite">IC 35-45-10-1</span> involves repeated or continuing conduct. If more than one incident happened, you can add each one separately.`});
+    out.push({kind:"info",short:"Stalking: 1 incident",fix:"add-inc",
+      text:`Stalking means repeated conduct (<span class="cite">IC 35-45-10-1</span>). If it happened more than once, add each incident.`});
   if(p.ground==="harass")
-    out.push({kind:"info",short:"Harassment only: hearing first",
-      text:`PO-0100 notes that when a petition is based on harassment alone, the judge can grant an order only after the other party is notified and a hearing is held, within 30 days. If something else also happened, like stalking or violence, you can say so in Question 1.`});
+    out.push({kind:"info",short:"Harassment only: hearing first",fix:"ground",
+      text:`Harassment alone needs a hearing first, within 30 days. If something else happened too, choose that in Question 1.`});
   p.incidents.forEach((i,n)=>{
-    const miss=[]; if(!i.date)miss.push("date"); if(!i.place.trim())miss.push("place"); if(!i.what.trim())miss.push("what happened"); if(!(i.who||"").trim())miss.push("who was there");
-    if(miss.length) out.push({kind:"info",short:`Incident ${n+1}: no ${miss[0]}`,
-      text:`Incident ${n+1} has no ${miss.join(", ")}. Question 8 on PO-0100 asks for the date, place and the people present for each incident. Approximate is fine.`});
-    if(PII.test(i.what+" "+i.place+" "+(i.who||""))) out.push({kind:"warn",short:"Possible confidential info",
-      text:`Incident ${n+1} looks like it includes a phone number or street address. PO-0100 is a public document, and a copy may be sent to the other party. Your address and phone number can go on the Confidential Form, PO-0104, instead.`});
+    const miss=[], f=[]; if(!i.date){miss.push("date");f.push("d")} if(!i.place.trim()){miss.push("place");f.push("p")} if(!i.what.trim()){miss.push("what happened");f.push("w")} if(!(i.who||"").trim()){miss.push("who was there");f.push("x")}
+    if(miss.length) out.push({kind:"info",short:`Incident ${n+1}: no ${miss[0]}`,fix:f[0]+n,
+      text:`Incident ${n+1} has no ${miss.join(", ")}. Approximate is fine.`});
+    if(PII.test(i.what+" "+i.place+" "+(i.who||""))) out.push({kind:"warn",short:"Possible confidential info",fix:"w"+n,
+      text:`Incident ${n+1} may include a phone number or address. This form is public, and the other party may see it. Put contact details on PO-0104 instead.`});
   });
   return out;
 }
@@ -348,10 +347,10 @@ function renderIncidents(){
     <div class="incident">
       <header><b>Incident ${n+1}</b>${pet.incidents.length>1?`<button class="btn link" data-rm="${n}" type="button">Remove</button>`:""}</header>
       <div><label class="lbl" for="d${n}">Date<span class="hint">Approximate is fine.</span></label><input type="date" id="d${n}" data-i="${n}" data-f="date" value="${esc(i.date)}"></div>
-      <div><label class="lbl" for="p${n}">Place<span class="hint">General is fine, like "outside my work." Keep your home address off this form.</span></label><input type="text" id="p${n}" data-i="${n}" data-f="place" value="${esc(i.place)}"></div>
-      <div class="full"><label class="lbl" for="w${n}">What happened<span class="hint">Describe this one incident in your own words.</span></label><textarea id="w${n}" data-i="${n}" data-f="what">${esc(i.what)}</textarea></div>
-      <div class="full"><label class="lbl" for="x${n}">Who was there<span class="hint">The form asks for everyone present. Include your own name if you were there.</span></label><input type="text" id="x${n}" data-i="${n}" data-f="who" value="${esc(i.who||"")}"></div>
-      <div class="full"><label class="lbl" for="f${n}">Photos or screenshots (optional)<span class="hint">For example, threatening texts. Prototype only: files stay on this device and are not uploaded.</span></label>
+      <div><label class="lbl" for="p${n}">Place<span class="hint">General is fine. Not your home address.</span></label><input type="text" id="p${n}" data-i="${n}" data-f="place" value="${esc(i.place)}"></div>
+      <div class="full"><label class="lbl" for="w${n}">What happened</label><textarea id="w${n}" data-i="${n}" data-f="what">${esc(i.what)}</textarea></div>
+      <div class="full"><label class="lbl" for="x${n}">Who was there<span class="hint">Everyone present, including you.</span></label><input type="text" id="x${n}" data-i="${n}" data-f="who" value="${esc(i.who||"")}"></div>
+      <div class="full"><label class="lbl" for="f${n}">Photos or screenshots (optional)<span class="hint">Stays on this device.</span></label>
         <input type="file" id="f${n}" data-file="${n}" accept="image/*,.pdf" multiple>
         ${i.files&&i.files.length?`<ul class="files">${i.files.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}</div>
     </div>`).join("");
@@ -364,8 +363,18 @@ function renderQuestions(){
 }
 function renderNotes(){
   const c=completeness(pet);
-  $("#notes").innerHTML=c.length?c.map(n=>`<div class="note ${n.kind}"><b>${n.kind==="warn"?"Privacy":"You may want to check"}</b>${n.text}</div>`).join("")
-    :`<div class="note ok"><b>No notes</b>Nothing looks missing. You can continue to sign.</div>`;
+  $("#notes").innerHTML=c.length?c.map(n=>`<div class="note ${n.kind}"><b>${n.kind==="warn"?"Privacy":"You may want to check"}</b>${n.text}${n.fix?`<button class="btn link fix" data-fix="${n.fix}" type="button">Fix this</button>`:""}</div>`).join("")
+    :`<div class="note ok"><b>No notes</b>Nothing looks missing.</div>`;
+}
+/* One panel per screen. Screen 0: petition, 1: safety questions, 2: before you sign. */
+let screen=0;
+function goScreen(n,focusId){
+  screen=n;
+  document.querySelectorAll("#view-pet [data-screen]").forEach(s=>s.hidden=+s.dataset.screen!==n);
+  document.querySelectorAll("#petsteps li").forEach((li,i)=>{li.className=i<n?"done":i===n?"here":"";li.toggleAttribute("aria-current",i===n)});
+  if(n===2)renderNotes();
+  const el=focusId&&document.getElementById(focusId);
+  if(el){el.scrollIntoView({block:"center"});el.focus()}else scrollTo(0,0);
 }
 function renderQueue(){
   $("#queue").innerHTML=queue.map((p,n)=>{
@@ -426,7 +435,8 @@ $("#add-inc").onclick=()=>{pet.incidents.push({date:"",place:"",what:"",who:""})
 $("#incidents").addEventListener("change",e=>{const n=e.target.dataset.file;if(n!==undefined){pet.incidents[n].files=[...e.target.files].map(f=>f.name);renderIncidents()}});
 $("#theme").onclick=()=>{const d=document.documentElement.dataset.theme!=="dark";if(d)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;$("#theme").textContent=d?"Light mode":"Dark mode";$("#theme").setAttribute("aria-pressed",d)};
 $("#questions").addEventListener("change",e=>{pet.answers[e.target.name.slice(2)]=e.target.value});
-$("#reset").onclick=()=>{pet=example();$("#ground").value=pet.ground;renderIncidents();renderQuestions();renderNotes()};
+$("#reset").onclick=()=>{pet=example();$("#ground").value=pet.ground;renderIncidents();renderQuestions();goScreen(0)};
+$("#view-pet").addEventListener("click",e=>{const g=e.target.dataset.go,f=e.target.dataset.fix;if(g!==undefined)goScreen(+g);else if(f)goScreen(0,f)});
 $("#submit").onclick=()=>{
   const now=new Date(), t=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   const ref="PO-"+(1041+queue.length);
@@ -437,7 +447,7 @@ $("#submit").onclick=()=>{
 $("#queue").addEventListener("click",e=>{const r=e.target.closest("tr.row");if(r){const p=queue[r.dataset.row];p.open=!p.open;renderQueue()}});
 $("#queue").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.row")){e.preventDefault();e.target.click()}});
 
-renderIncidents();renderQuestions();renderNotes();
+renderIncidents();renderQuestions();goScreen(0);
 </script>
 </body>
 </html>

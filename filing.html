@@ -82,18 +82,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <div class="demobar" role="alert">
   <div class="row">
-    <span>⚠ DEMO ONLY: a class project, NOT the Indiana court's filing site. Nothing you enter is sent to any court. <a href="https://www.in.gov/courts/selfservice/protection-orders/" rel="noopener">Real protection order help</a> · Hotline 1-800-332-7385</span>
+    <span>⚠ DEMO ONLY: class project, not the court's filing site. Nothing is sent. <a href="https://www.in.gov/courts/selfservice/protection-orders/" rel="noopener">Real protection order help</a> · Hotline 1-800-332-7385</span>
     <button class="exit" id="exit" type="button">Quick exit</button>
   </div>
 </div>
 
 <div class="wrap">
-  <p class="eyebrow">CS4535 Team 4 · Prototype walkthrough · Not an official court site</p>
+  <p class="eyebrow">CS4535 Team 4 · Prototype</p>
   <div id="app"></div>
   <footer>
-    DEMO ONLY. This walkthrough follows the order of questions on Indiana's Petition for an Order for Protection (PO-0100, rev. 07/2026), published at
-    <a href="https://www.in.gov/courts/iocs/publications/po-forms/">in.gov/courts/iocs/publications/po-forms</a>. Some questions are shortened. It does not file anything, does not give legal advice, and is not affiliated with the Indiana courts.
-    Steps marked <span class="ours-tag">Our tool</span> are Team 4's proposed addition. <a href="index.html">Back to the Petition Review Flags prototype</a>.
+    DEMO ONLY. Follows the questions on Indiana's <a href="https://www.in.gov/courts/iocs/publications/po-forms/">PO-0100 (rev. 07/2026)</a>, some shortened. Not legal advice, not affiliated with the courts.
+    <span class="ours-tag">Our tool</span> marks Team 4's additions. <a href="index.html">Back to the prototype</a>.
   </footer>
 </div>
 
@@ -116,46 +115,46 @@ let s=example(), step=-1;
 
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const demoLine=()=>`<div class="stepdemo">DEMO ONLY · Example data is filled in. Do not enter real information. Nothing is sent to a court.</div>`;
+const demoLine=()=>`<div class="stepdemo">DEMO ONLY · Example data only. Nothing is sent.</div>`;
 const stepBar=()=>`<ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""} ${OURS.has(i)?"ours":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
 const checks=(name,list,sel,val=x=>x,lab=x=>x)=>`<div class="group">${list.map(o=>`<label class="opt"><input type="checkbox" data-arr="${name}" value="${esc(val(o))}" ${sel.includes(val(o))?"checked":""}><span>${esc(lab(o))}</span></label>`).join("")}</div>`;
 
 function notes(){
   const out=[], filled=s.incidents.filter(i=>i.what.trim());
-  if(s.grounds.includes("stalking")&&filled.length<2) out.push(["info",`Stalking under IC 35-45-10-1 involves repeated or continuing conduct. If more than one incident happened, you can add each one separately in Question 8.`]);
-  if(s.grounds.length===1&&s.grounds[0]==="harass") out.push(["info",`PO-0100 notes that a petition based on harassment alone can be granted only after the other party is notified and a hearing is held within 30 days.`]);
+  if(s.grounds.includes("stalking")&&filled.length<2) out.push(["info",`Stalking means repeated conduct (IC 35-45-10-1). If it happened more than once, add each incident in Question 8.`]);
+  if(s.grounds.length===1&&s.grounds[0]==="harass") out.push(["info",`Harassment alone needs a hearing first, within 30 days.`]);
   s.incidents.forEach((i,n)=>{
     const m=[]; if(!i.date)m.push("date"); if(!i.place.trim())m.push("place"); if(!i.what.trim())m.push("what happened"); if(!i.who.trim())m.push("who was there");
-    if(m.length) out.push(["info",`Incident ${n+1} has no ${m.join(", ")}. Question 8 asks for the date, place and the people present for each incident. Approximate is fine.`]);
-    if(PII.test(i.what+" "+i.place+" "+i.who)) out.push(["warn",`Incident ${n+1} looks like it includes a phone number or street address. PO-0100 is a public document, and a copy may be sent to the other party. Contact details can go on the Confidential Form, PO-0104, instead.`]);
+    if(m.length) out.push(["info",`Incident ${n+1} has no ${m.join(", ")}. Approximate is fine.`]);
+    if(PII.test(i.what+" "+i.place+" "+i.who)) out.push(["warn",`Incident ${n+1} may include a phone number or address. This form is public, and the other party may see it. Put contact details on PO-0104 instead.`]);
   });
-  if(s.answers.weapon==="yes"&&!s.relief.includes("firearm")) out.push(["info",`You answered yes about access to a weapon. Question 9 includes an option about firearms and deadly weapons, which you have not checked. Whether to ask for it is your choice.`]);
-  if(!s.acts.length) out.push(["info",`Question 7 has nothing checked. It asks which acts the Respondent committed.`]);
+  if(s.answers.weapon==="yes"&&!s.relief.includes("firearm")) out.push(["info",`You said the person may have a weapon. Question 9 has a firearms option you haven't checked. It's your choice.`]);
+  if(!s.acts.length) out.push(["info",`Question 7 has nothing checked.`]);
   return out;
 }
 
 const VIEWS=[
  ()=>`<h2>What kind of protection are you asking for?</h2><p class="sub"><span class="qn">PO-0100 · Question 1</span> Check those that apply.</p>${checks("grounds",GROUNDS,s.grounds,g=>g[0],g=>g[1])}`,
- ()=>`<h2>How do you know the Respondent?</h2><p class="sub"><span class="qn">PO-0100 · Question 2</span> Pick the one that fits best. Shortened for the demo.</p><div class="group">${RELS.map(r=>`<label class="opt"><input type="radio" name="rel" value="${esc(r)}" ${s.rel===r?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`,
+ ()=>`<h2>How do you know the Respondent?</h2><p class="sub"><span class="qn">PO-0100 · Question 2</span> Pick the one that fits best.</p><div class="group">${RELS.map(r=>`<label class="opt"><input type="radio" name="rel" value="${esc(r)}" ${s.rel===r?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`,
  ()=>`<div class="stack"><div><label class="lbl" for="age"><span class="qn">Question 3</span> How old is the Respondent?</label><input type="number" id="age" data-f="age" value="${esc(s.age)}" min="0"></div>
-  <div><label class="lbl" for="cases"><span class="qn">Question 4</span> Other cases involving you, the Respondent or your child<span class="hint">For example divorce, paternity, criminal or other protection orders. Case name, number, county and state.</span></label><textarea id="cases" data-f="cases">${esc(s.cases)}</textarea></div>
+  <div><label class="lbl" for="cases"><span class="qn">Question 4</span> Other cases involving you, the Respondent or your child<span class="hint">Divorce, paternity, criminal or other protection orders.</span></label><textarea id="cases" data-f="cases">${esc(s.cases)}</textarea></div>
   <div><span class="lbl"><span class="qn">Question 5</span> Why are you filing in this county?</span><div class="group">${[["respondent","The Respondent lives in this county"],["incident","The incident(s) happened in this county"],["me","I live in this county"]].map(([v,t])=>`<label class="opt"><input type="radio" name="county" value="${v}" ${s.county===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
-  <div class="note"><b>Question 6 skipped in the demo</b>The real form asks for a public mailing address. We left it out so no one types a real address here.</div></div>`,
+  <div class="note"><b>Question 6 skipped</b>It asks for an address, so the demo leaves it out.</div></div>`,
  ()=>`<div class="stack"><div><span class="lbl"><span class="qn">Question 7</span> What did the Respondent do? <span class="hint">Check those that apply.</span></span>${checks("acts",ACTS,s.acts)}</div>
-  <div><span class="lbl"><span class="qn">Question 8</span> Describe each incident<span class="hint">Date, place, what happened, and everyone present. Include yourself if you were there.</span></span>
+  <div><span class="lbl"><span class="qn">Question 8</span> Describe each incident<span class="hint">Date, place, what happened, and who was there.</span></span>
   <div class="stack">${s.incidents.map((i,n)=>`<div class="incident"><div><label class="lbl" for="d${n}">Date of incident #${n+1}<span class="hint">Approximate is fine.</span></label><input type="date" id="d${n}" data-i="${n}" data-k="date" value="${esc(i.date)}"></div>
    <div><label class="lbl" for="p${n}">Place<span class="hint">General is fine, like "outside my work."</span></label><input type="text" id="p${n}" data-i="${n}" data-k="place" value="${esc(i.place)}"></div>
    <div class="full"><label class="lbl" for="w${n}">What happened</label><textarea id="w${n}" data-i="${n}" data-k="what">${esc(i.what)}</textarea></div>
    <div class="full"><label class="lbl" for="x${n}">Who was there</label><input type="text" id="x${n}" data-i="${n}" data-k="who" value="${esc(i.who)}"></div>
    ${s.incidents.length>1?`<div class="full"><button class="btn link" data-rm="${n}" type="button">Remove incident #${n+1}</button></div>`:""}</div>`).join("")}</div>
   <button class="btn link" id="add" type="button">+ Add another incident</button></div></div>`,
- ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Shortened for the demo. Some items need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1])}`,
- ()=>`<h2>Safety questions <span class="ours-tag">Our tool</span></h2><p class="sub">Not on PO-0100. Your answers are shown to court staff as you give them, and court staff see a "Review promptly" tag if you answer yes. They do not change whether your petition is accepted, and they never move it ahead of or behind anyone else.</p>
+ ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1])}`,
+ ()=>`<h2>Safety questions <span class="ours-tag">Our tool</span></h2><p class="sub">Not on PO-0100. A yes shows court staff a "Review promptly" tag. It never changes your place in line or whether you're accepted.</p>
   <div>${QUESTIONS.map(([k,q])=>`<div class="q"><span>${q}</span><div class="yn">${["yes","no","unsure"].map(v=>`<input type="radio" name="q-${k}" id="q-${k}-${v}" value="${v}" ${s.answers[k]===v?"checked":""}><label for="q-${k}-${v}">${v[0].toUpperCase()+v.slice(1)}</label>`).join("")}</div></div>`).join("")}</div>`,
- ()=>{const c=notes();return `<h2>Check before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">These are notes, not requirements. <b>You can file either way.</b> This tool does not give legal advice or tell you whether you will get an order.</p>
-  <div class="legend"><span><i style="background:var(--info)"></i>Blue: something may be missing</span><span><i style="background:var(--warn)"></i>Yellow: privacy</span><span><i style="background:var(--ok)"></i>Green: nothing to check</span></div>
+ ()=>{const c=notes();return `<h2>Check before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">Suggestions only. <b>You can file either way.</b> Not legal advice.</p>
+  <div class="legend"><span><i style="background:var(--info)"></i>May be missing</span><span><i style="background:var(--warn)"></i>Privacy</span><span><i style="background:var(--ok)"></i>All set</span></div>
   <div class="stack" style="margin-top:12px">${c.length?c.map(([k,t])=>`<div class="note ${k}"><b>${k==="warn"?"Privacy":"You may want to check"}</b>${t}</div>`).join(""):`<div class="note ok"><b>No notes</b>Nothing looks missing.</div>`}</div>`},
- ()=>`<h2>Sign</h2><div class="note warn"><b>Demo only</b>In the real service you would review the full petition and sign it under penalty of perjury. This demo has no signature step and does not file anything.</div>${dlBox()}`
+ ()=>`<h2>Sign</h2><div class="note warn"><b>Demo only</b>In the real service you'd sign under penalty of perjury. This demo files nothing.</div>${dlBox()}`
 ];
 
 /* ---------- Practice-copy PDF (built in the browser; follows PO-0100 question order) ---------- */
@@ -362,20 +361,19 @@ async function downloadPdf(){
   }
 }
 const dlBox=()=>`<div class="dl"><h3>Take a copy with you</h3>
-  <p>Download your answers filled in on the court's own form, PO-0100. It is made on your device. Nothing is uploaded.</p>
-  <p><b>Check every answer before you sign.</b> Names, the case number, your address and your signature are left blank for you to complete by hand. This demo is not connected to any court, and a note at the top of each page says so.</p>
-  <label><input type="checkbox" id="incnotes" ${incNotes?"checked":""}> Also include the "Check before you sign" notes (a separate last page, not part of the court form)</label>
+  <p>Your answers on the court's PO-0100, made on your device. Nothing is uploaded.</p>
+  <p><b>Check every answer.</b> Names, case number, address and signature are left blank.</p>
+  <label><input type="checkbox" id="incnotes" ${incNotes?"checked":""}> Add the notes as a separate last page</label>
   <button class="btn primary" id="dl" type="button">Download PO-0100 with my answers (PDF)</button></div>`;
 
 function render(){
   if(step<0){$("#app").innerHTML=`<div class="gate"><h1>⚠ This is a demo, not the court's filing site</h1>
-    <ul><li>This is a <b>class project</b> (CS4535, Team 4). It is not run by or connected to the Indiana courts.</li>
-    <li><b>Nothing you enter here is filed or sent anywhere.</b> If you need protection, this site cannot get it for you.</li>
-    <li>To file for real, use Indiana's protection order help page: <a href="https://www.in.gov/courts/selfservice/protection-orders/">in.gov/courts/selfservice/protection-orders</a>, or contact a victim advocate.</li>
-    <li>If you are in danger right now, call <b>911</b>. For help 24 hours a day, call the Indiana Coalition Against Domestic Violence hotline at <b>1-800-332-7385</b>.</li>
-    <li>Example data is already filled in. <b>Do not type real names, addresses or phone numbers.</b></li></ul>
+    <ul><li>A <b>class project</b> (CS4535 Team 4), not connected to the Indiana courts.</li>
+    <li><b>Nothing here is filed or sent.</b> To file for real: <a href="https://www.in.gov/courts/selfservice/protection-orders/">in.gov/courts/selfservice/protection-orders</a>.</li>
+    <li>In danger now? Call <b>911</b>. 24-hour hotline: <b>1-800-332-7385</b>.</li>
+    <li>Example data is filled in. <b>Don't type real names, addresses or phone numbers.</b></li></ul>
     <div class="nav"><a class="btn" href="index.html">Back to prototype</a><button class="btn demo" id="go" type="button">I understand this is a demo: start walkthrough</button></div></div>`;return}
-  if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>This was a walkthrough. No petition was filed and no one was notified. If you need a protection order, use the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' protection order page</a> or call 1-800-332-7385.</p>${dlBox()}
+  if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>No petition was filed. For a real order, see the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' page</a> or call 1-800-332-7385.</p>${dlBox()}
     <div class="nav"><button class="btn" id="restart" type="button">Restart demo</button><a class="btn primary" href="index.html">See the court staff view</a></div></div>`;return}
   $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${VIEWS[step]()}</section>
    <div class="nav"><button class="btn" id="back" type="button">Back</button>${step===STEPS.length-1?`<button class="btn demo" id="next" type="button">Finish demo (nothing is filed)</button>`:`<button class="btn primary" id="next" type="button">Continue</button>`}</div>`;
