@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>DEMO ONLY · Filing walkthrough · CS4535 Team 4</title>
+<title>DEMO ONLY · Petition Review · CS4535 Team 4</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap">
 <!-- Makes the practice-copy PDF in the browser. Nothing is uploaded anywhere. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -74,6 +74,34 @@ textarea{min-height:72px}
 footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .demobar :is(a,button):focus-visible{outline-color:#fff}
+
+/* Product overview popup: opens on load, auto-advances unless reduced motion, can be skipped or replayed. */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,30,40,.72);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.ovbox{background:var(--surface);color:var(--fg);width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:2px;border-top:4px solid var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ovtag{margin:0;padding:8px 22px;background:var(--demo-soft);color:var(--demo);font-size:.8rem;font-weight:700}
+.ovhead{padding:14px 22px 0}.ovhead h2{margin:0;font-size:1.25rem}
+.stage{margin:14px 22px;border:1px solid var(--line);background:var(--sunk);min-height:250px;padding:16px;position:relative;overflow:hidden}
+.scene{display:none;animation:rise .4s ease both}.scene.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mfield{border:1px solid var(--control-line);background:var(--surface);padding:8px 10px;margin:0 0 10px;font-size:.95rem;min-height:38px}
+.mlabel{font-weight:600;font-size:.82rem;margin:0 0 4px}
+.caret::after{content:"▏";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.mnote{margin:0 0 10px;animation:rise .4s ease both}
+.mnote:nth-child(2){animation-delay:.6s}.mnote:nth-child(3){animation-delay:1.2s}.mnote:nth-child(4){animation-delay:1.8s}
+.mbtn{display:inline-block;font-weight:600;color:var(--accent);text-decoration:underline;margin-left:6px}
+.mbtn.press{animation:press .6s 1.4s both}
+@keyframes press{50%{transform:scale(1.15);background:var(--info-soft)}}
+.mpdf{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
+.mpage{background:#fff;border:1px solid var(--control-line);aspect-ratio:8.5/11;padding:8px;font-size:.5rem;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mpage i{display:block;height:4px;background:var(--line);margin:4px 0}
+.mpage i.f{background:var(--accent);width:70%;animation:rise .5s .6s both}
+.ovcap{margin:0 22px;font-weight:600;min-height:3.2em}
+.ovfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 22px 20px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
+.masthead .row a{color:var(--accent-ink);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.scene,.mnote,.mpage i.f,.mbtn.press{animation:none!important}.caret::after{animation:none}}
 </style>
 </head>
 <body>
@@ -86,7 +114,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
 </div>
 
 <header class="masthead">
-  <div class="row"><strong>Petition Review</strong><span>CS4535 Team 4</span></div>
+  <div class="row"><strong>Petition Review</strong><span>CS4535 Team 4 · <button class="btn link" id="watch" type="button" style="color:#fff;text-decoration:underline">Watch the 30-second overview</button></span></div>
 </header>
 <main class="wrap">
   <div id="app"></div>
@@ -95,6 +123,44 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
     <span class="ours-tag">Our tool</span> marks the pre-signing check.
   </footer>
 </main>
+
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
+  <div class="ovbox">
+    <p class="ovtag" role="note">DEMO ONLY · class prototype, not a court website · fictional example data</p>
+    <div class="ovhead"><h2 id="ov-title">See how it works in 30 seconds</h2></div>
+    <div class="stage" aria-live="polite">
+      <div class="scene" data-cap="1. Answer the petition questions as usual. Example data is filled in.">
+        <div class="mlabel">Place</div><div class="mfield">Outside my job</div>
+        <div class="mlabel">What happened</div><div class="mfield caret" id="typed" style="min-height:92px"></div>
+      </div>
+      <div class="scene" data-cap="2. Before signing, optional reminders appear. They use fixed rules, not AI.">
+        <div class="note mnote"><b>You may want to check</b>Incident 1 has no date. Approximate is fine.</div>
+        <div class="note warn mnote"><b>Privacy</b>Incident 1 may contain a phone number. See PO-0104 for confidential information.</div>
+        <div class="note mnote"><b>You may want to check</b>Stalking means repeated conduct. If it happened more than once, add each incident.</div>
+        <div class="note mnote"><b>You may want to check</b>Incident 2 describes the event in very general terms.</div>
+      </div>
+      <div class="scene" data-cap="3. Select Review answer to jump to the field, fix it, and come right back. Nothing blocks you.">
+        <div class="note warn mnote"><b>Privacy</b>Incident 1 may contain a phone number. <span class="mbtn press">Review answer</span></div>
+        <div class="mlabel">What happened</div><div class="mfield">He waited by my car after my shift and followed me home.</div>
+        <div class="note ok mnote" style="animation-delay:2s">Reminder cleared when you return.</div>
+      </div>
+      <div class="scene" data-cap="4. Download the court's own PO-0100 with your answers, built in your browser. Nothing is uploaded.">
+        <div class="mpdf"><div class="mpage"><b>PO-0100</b><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i></div>
+        <div><div class="note mnote"><b>Practice PDF</b>Your answers are drawn onto the form. Names, address and signature stay blank. Optional review notes go on a separate last page.</div></div></div>
+      </div>
+    </div>
+    <p class="ovcap" id="ov-cap"></p>
+    <div class="ovfoot">
+      <div class="dots" id="ov-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="ov-replay" type="button">Replay</button>
+        <button class="btn" id="ov-next" type="button">Next</button>
+        <button class="btn primary" id="ov-skip" type="button">Try the sample petition</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 const STEPS=["Type of order","Relationship","Respondent and cases","What happened","What you are asking for","Before you sign","Practice PDF"];
@@ -424,7 +490,7 @@ function render(){
     <li><b>Nothing here is filed or sent.</b> To file for real: <a href="https://www.in.gov/courts/selfservice/protection-orders/">in.gov/courts/selfservice/protection-orders</a>.</li>
     <li>In danger now? Call <b>911</b>. 24-hour hotline: <b>1-800-332-7385</b>.</li>
     <li>Example data is filled in. <b>Don't type real names, addresses or phone numbers.</b></li></ul>
-    <div class="nav"><button class="btn primary" id="go" type="button">Start sample petition</button></div></div>`;return}
+    <div class="nav"><button class="btn" id="watch2" type="button">Watch the 30-second overview</button><button class="btn primary" id="go" type="button">Start sample petition</button></div></div>`;return}
   if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>No petition was filed. For a real order, see the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' page</a> or call 1-800-332-7385.</p>${dlBox()}
     <div class="nav"><button class="btn" id="restart" type="button">Restart demo</button></div></div>`;return}
   $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${VIEWS[step]()}</section>
@@ -468,6 +534,33 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&e.repeat===false){if(window._esc&&Date.now()-window._esc<600)location.replace("https://www.weather.gov/");window._esc=Date.now()}});
 render();
+/* Overview popup */
+const ov={i:0,timer:null,type:null,scenes:[...document.querySelectorAll("#ov .scene")],reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,opener:null};
+const TYPED="He waited by my car after my shift and followed me home. Call me at 317-555-0142 if needed.";
+function ovGo(i){
+  clearTimeout(ov.timer);clearInterval(ov.type);
+  ov.i=(i+ov.scenes.length)%ov.scenes.length;
+  ov.scenes.forEach((x,n)=>x.classList.toggle("on",n===ov.i));
+  document.querySelectorAll("#ov-dots i").forEach((d,n)=>d.classList.toggle("on",n<=ov.i));
+  $("#ov-cap").textContent=ov.scenes[ov.i].dataset.cap;
+  $("#ov-next").textContent=ov.i===ov.scenes.length-1?"Start over":"Next";
+  if(ov.i===0){const el=$("#typed");let k=0;el.textContent=ov.reduce?TYPED:"";
+    if(!ov.reduce)ov.type=setInterval(()=>{el.textContent=TYPED.slice(0,++k);if(k>=TYPED.length)clearInterval(ov.type)},35)}
+  if(!ov.reduce&&ov.i<ov.scenes.length-1)ov.timer=setTimeout(()=>ovGo(ov.i+1),ov.i===0?5200:4800);
+}
+function ovOpen(from){ov.opener=from||null;$("#ov").hidden=false;ovGo(0);$("#ov-skip").focus()}
+function ovClose(){clearTimeout(ov.timer);clearInterval(ov.type);$("#ov").hidden=true;($("#go")||ov.opener||document.body).focus?.()}
+$("#ov-next").onclick=()=>ovGo(ov.i+1);
+$("#ov-replay").onclick=()=>ovGo(0);
+$("#ov-skip").onclick=ovClose;
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")ovClose()});
+$("#ov").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.stopPropagation();ovClose();return}
+  if(e.key==="Tab"){const f=[...$("#ov").querySelectorAll("button")];const a=document.activeElement;
+    if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}
+});
+document.addEventListener("click",e=>{if(e.target.id==="watch"||e.target.id==="watch2")ovOpen(e.target)});
+ovOpen();
 </script>
 </body>
 </html>
