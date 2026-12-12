@@ -100,12 +100,23 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
 const STEPS=["Type of order","Relationship","Respondent and cases","What happened","What you are asking for","Before you sign","Practice PDF"];
 const INCIDENT_STEP=3;
 const REVIEW_STEP=5;
+const REVIEW_FIELDS={
+  grounds:[0,'[data-arr="grounds"]'],
+  relationship:[1,'[name="rel"]'],
+  county:[2,'[name="county"]'],
+  cases:[2,"#cases"],
+  acts:[INCIDENT_STEP,'[data-arr="acts"]']
+};
+const NARRATIVE_REVIEW_WORDS=1500;
+const GENERAL_DESCRIPTIONS=new Set([
+  "harassed me","threatened me","stalked me","abused me","hurt me"
+]);
 const GROUNDS=[["dv","I am or have been a victim of domestic or family violence"],["sa","I am or have been a victim of a sex offense"],["stalking","I am or have been a victim of stalking"],["harass","I am or have been a victim of repeated acts of harassment"]];
 const NO_REMINDERS="No reminders from these checks. Review your answers before continuing.";
 const RELS=["The Respondent is my spouse","The Respondent used to be my spouse","We lived together in an intimate relationship","We have a child in common","We are dating, or have dated","We are, or have been, in a sexual relationship","We are related by blood or adoption","We are, or used to be, related by marriage","The Respondent is, or was, my guardian","The Respondent is, or was, my ward","The Respondent is, or was, my custodian","The Respondent is, or was, my foster parent","None of these (not a family or household member)"];
 const ACTS=["Attempted to cause physical harm to me","Threatened to cause physical harm to me","Caused physical harm to me","Placed me in fear of physical harm","Caused me to engage in sexual activity by force, threat or duress","Committed stalking against me","Committed a sex offense against me","Committed animal cruelty to threaten or intimidate a family or household member","Committed repeated acts of harassment against me"];
 const RELIEF=[["nocontact","Prohibit the Respondent from contacting or communicating with me"],["noviolence","Prohibit the Respondent from committing or threatening violence, stalking or sex offenses against me"],["stayaway","Order the Respondent to stay away from my residence, school, work or other place"],["tracking","Prohibit the Respondent from using a tracking device to find me"],["evict","Evict the Respondent from my residence"],["animals","Protect animals in my household"],["parenting","Arrangements for parenting time with our minor child(ren) (hearing required)"],["attorney","Order the Respondent to pay my attorney fees (hearing required)"],["rent","Order the Respondent to pay rent for my residence (hearing required)"],["childsupport","Order the Respondent to pay child support (hearing required)"],["spousal","Order the Respondent to pay support or maintenance for me (hearing required)"],["firearm","Prohibit the Respondent from using or possessing a firearm, ammunition or deadly weapon"]];
-const PII=/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b)|(\b\d{3}-\d{2}-\d{4}\b)|(\b\d{2,5}\s+\w+(\s\w+)?\s+(St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Ct|Court)\b)/i;
+const PII=/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b)|(\(\d{3}\)\s*\d{3}[-.\s]?\d{4}\b)|(\b\d{3}-\d{2}-\d{4}\b)|(\b\d{2,5}\s+\w+(?:\s\w+)?\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Ct|Court)\b)|(\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b)/i;
 
 // Example data only. Fictional people and places.
 const example=()=>({grounds:["stalking"],rel:"None of these (not a family or household member)",age:"34",cases:"",county:"incident",
@@ -123,16 +134,42 @@ const checks=(name,list,sel,val=x=>x,lab=x=>x)=>`<div class="group">${list.map(o
 
 function notes(){
   const out=[], filled=s.incidents.filter(i=>i.what.trim());
+  if(!s.grounds.length) out.push(["info","No reason for requesting protection is selected in Question 1.","grounds"]);
+  if(!s.rel) out.push(["info","The relationship question (Question 2) is unanswered.","relationship"]);
+  if(PII.test(s.cases)) out.push(["warn","Question 4 may contain personal contact information or an identifier. Check what belongs in this public field.","cases"]);
+  if(!s.county) out.push(["info","Question 5 does not say why you are filing in this county.","county"]);
+  if(!s.acts.length) out.push(["info","Question 7 has nothing checked.","acts"]);
+  if(!s.incidents.length) out.push(["info","No incidents are listed in Question 8.","add"]);
   if(s.grounds.includes("stalking")&&filled.length<2) out.push(["info",`Stalking means repeated conduct (IC 35-45-10-1). If it happened more than once, add each incident in Question 8.`,"add"]);
   if(s.grounds.length===1&&s.grounds[0]==="harass") out.push(["info",`Harassment alone needs a hearing first, within 30 days.`]);
+  const incidentRows=new Map();
+  let narrativeWords=0;
+  let longest={index:0,words:0};
   s.incidents.forEach((i,n)=>{
     const fields=[["d"+n,"date",i.date],["p"+n,"place",i.place],["w"+n,"what happened",i.what],["x"+n,"who was there",i.who]];
     const missing=fields.filter(([, ,value])=>!value.trim());
     if(missing.length) out.push(["info",`Incident ${n+1} has no ${missing.map(([,label])=>label).join(", ")}. Approximate is fine.`,missing[0][0]]);
     const confidential=fields.slice(1).find(([, ,value])=>PII.test(value));
-    if(confidential) out.push(["warn",`Incident ${n+1} may include a phone number or address. This form is public, and the other party may see it. Use PO-0104 for confidential contact information.`,confidential[0]]);
+    if(confidential) out.push(["warn",`Incident ${n+1} may contain personal contact information or an identifier. Check what belongs in the public petition. See PO-0104 for confidential information.`,confidential[0]]);
+    const description=i.what.trim();
+    if(!description) return;
+    const words=description.split(/\s+/u).length;
+    narrativeWords+=words;
+    if(words>longest.words) longest={index:n,words};
+    const normalized=description.toLowerCase().replace(/\s+/g," ");
+    const general=normalized.replace(/^(?:he|she|they|the respondent)\s+/,"").replace(/[.!?]+$/,"");
+    if(GENERAL_DESCRIPTIONS.has(general))
+      out.push(["info",`Incident ${n+1} describes the event in very general terms. If you can, say what you recall happening in your own words.`,"w"+n]);
+    if(i.date && i.place.trim()){
+      const key=JSON.stringify([i.date,i.place.trim().toLowerCase().replace(/\s+/g," "),normalized]);
+      if(incidentRows.has(key))
+        out.push(["info",`Incidents ${incidentRows.get(key)+1} and ${n+1} list the same date, place and description. Check whether they are separate events.`,"w"+n]);
+      else incidentRows.set(key,n);
+    }
   });
-  if(!s.acts.length) out.push(["info",`Question 7 has nothing checked.`,"acts"]);
+  if(narrativeWords>NARRATIVE_REVIEW_WORDS){
+    out.push(["info",`Length review: your incident descriptions total about ${narrativeWords.toLocaleString("en-US")} words. This demo prompts a review above ${NARRATIVE_REVIEW_WORDS.toLocaleString("en-US")} words. It is not a court limit. Keep important details and check whether each incident is easy to find.`,"w"+longest.index]);
+  }
   return out;
 }
 
@@ -154,7 +191,7 @@ const VIEWS=[
  ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1])}`,
  ()=>{const c=notes();return `<h2>Before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">Review any reminders you find useful. You can continue without making changes.</p>
   <p class="note">The flagger uses fixed rules and does not use AI.</p>
-  <div class="legend"><span><i style="background:var(--info)"></i>May be missing</span><span><i style="background:var(--warn)"></i>Privacy</span></div>
+  <div class="legend"><span><i style="background:var(--info)"></i>Review a detail</span><span><i style="background:var(--warn)"></i>Privacy</span></div>
   <div class="stack" style="margin-top:12px">${c.length?c.map(([k,t,target])=>`<div class="note ${k}"><b>${k==="warn"?"Privacy":"You may want to check"}</b>${t}${target?` <button class="btn link" type="button" data-review-target="${target}">Review answer</button>`:""}</div>`).join(""):`<div class="note ok">${NO_REMINDERS}</div>`}</div>`},
  ()=>`<h2>Download your practice petition</h2>${dlBox()}`
 ];
@@ -332,12 +369,25 @@ async function buildOfficialPdf(withNotes){
   att.forEach(([t,b])=>addAtt(t,b));
   if(attPages)put(...[POS.pagesAttached[0],POS.pagesAttached[1],POS.pagesAttached[2]],String(attPages),24);
 
-  // Optional notes page: clearly not part of the court form, last in the file
+  // Optional review notes follow the form and its attachments.
   if(withNotes){
-    const pg=doc.addPage([612,792]);let y=90;
-    pg.drawText('Notes from "Check before you sign" (not part of the court form)',{x:72,y:H-y,size:13,font:bold});y+=20;
-    pg.drawText("Remove this page before you file. These are suggestions, not requirements, and not legal advice.",{x:72,y:H-y,size:9,font,color:rgb(.25,.25,.25)});y+=26;
-  const c=notes();(c.length?c:[["ok",NO_REMINDERS]]).forEach(([k,t])=>wrap((k==="warn"?"PRIVACY: ":k==="info"?"YOU MAY WANT TO CHECK: ":"")+t,468,10.5).concat([""]).forEach(l=>{pg.drawText(l,{x:72,y:H-y,size:10.5,font,color:ink});y+=14.5}));
+    let pg,y;
+    const newNotesPage=()=>{
+      pg=doc.addPage([612,792]);y=90;
+      pg.drawText('Notes from "Before you sign" (not part of the court form)',{x:72,y:H-y,size:13,font:bold});y+=20;
+      pg.drawText("These are optional practice notes. Keep them separate from the court form.",{x:72,y:H-y,size:9,font,color:rgb(.25,.25,.25)});y+=26;
+    };
+    newNotesPage();
+    const reminders=notes();
+    for(const [kind,message] of reminders.length?reminders:[["ok",NO_REMINDERS]]){
+      const prefix=kind==="warn"?"PRIVACY: ":kind==="info"?"YOU MAY WANT TO CHECK: ":"";
+      const lines=wrap(prefix+message,468,10.5);
+      if(y+lines.length*14.5>720) newNotesPage();
+      for(const line of lines){
+        pg.drawText(line,{x:72,y:H-y,size:10.5,font,color:ink});y+=14.5;
+      }
+      y+=8;
+    }
   }
 
   // Margin stamp on every page. It sits in the blank top margin, so it never covers the court's text.
@@ -386,10 +436,10 @@ document.addEventListener("click",e=>{
   const reviewTarget=e.target.dataset.reviewTarget;
   if(reviewTarget){
     returnToReview=true;
-    step=INCIDENT_STEP;
+    const [fieldStep,selector]=REVIEW_FIELDS[reviewTarget]||[INCIDENT_STEP,"#"+reviewTarget];
+    step=fieldStep;
     render();
-    const field=reviewTarget==="acts"?document.querySelector('[data-arr="acts"]'):document.getElementById(reviewTarget);
-    field?.focus();
+    $(selector)?.focus();
   }
   else if(id==="go"||id==="next"){
     step=returnToReview?REVIEW_STEP:step+1;

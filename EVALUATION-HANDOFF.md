@@ -11,10 +11,15 @@ Petition Review helps a person filing without a lawyer check the incident sectio
 | Missing date or place | A reminder names the missing fields and the review button focuses the first missing field. |
 | One described stalking incident and one blank row | The blank row does not satisfy the check. |
 | Two described incidents with complete fields | The single-incident reminder clears. |
-| Phone-shaped text in a sample narrative | The privacy reminder points to that narrative. A ten-digit reference can trigger the same reminder. An email address is missed. |
+| A broad label or an exact duplicate incident | A general label such as "they threatened me" prompts the filer to review the description. Matching date, place, and description prompt a review of the later row. Distinct dates are allowed. |
+| Missing grounds, relationship, or county basis | Each reminder opens the corresponding question. The check does not assess venue or eligibility. |
+| Phone- or email-shaped text in a public field | The privacy reminder opens the relevant field. A ten-digit reference can trigger a false alarm. A spelled-out phone number can be missed. |
+| 1,500 versus 1,501 words across incident descriptions | The length reminder appears above the demonstration threshold and opens the longest description. The ordinary flow stays available. |
 | A missing field remains | The petitioner can continue to the practice PDF screen. |
 
 These are functional checks, and the class reviewed the earlier prototype. We have no verified baseline or measured effect on denials. Text patterns can miss confidential details or flag harmless text. The tool never invents missing facts or decides whether a person qualifies.
+
+The October 9 class interview informed the checks. Bob Rath raised brevity and clarity as review goals and gave an example of excessively long filings. Allen County Magistrates Brian Cook and Taylor Beaty described missing petition facts and the value of prompting for detail. Indiana's PO-0102 instructions also call out vague descriptions and identify the county and relationship questions. The 1,500-word review point is a prototype setting to test with staff, and long, relevant accounts should be kept intact.
 
 ## Evaluation and decision
 
@@ -28,4 +33,4 @@ Ask Bob Rath to authorize a small usability comparison using fictional cases and
 - Have the OJA reviewer and an advocate review wording and document visibility. Confirm the current form revision and retest PDF alignment when it changes.
 - Keep rules and any sample data synthetic in the demo. A pilot owner should track rule changes, accessibility findings, and how omissions are labeled.
 
-[Indiana protection-order forms](https://www.in.gov/courts/iocs/publications/po-forms/) · [Indiana Trial Rule 86(E)](https://rules.incourts.gov/Content/trial/rule86/current.htm)
+[October 9 class interview notes](https://docs.google.com/document/d/1noKV0dPD4Z36fNEbAecKehBFgdTal9LV-enqqprIPGY/edit?tab=t.4yybgu6m63t3) · [PO-0102 instructions](https://www.in.gov/courts/iocs/files/center-bb-po-form-po-0102.pdf#page=7) · [Indiana Trial Rule 86(E)](https://rules.incourts.gov/Content/trial/rule86/current.htm)
