@@ -52,12 +52,6 @@ textarea{min-height:72px}
 .incident{border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;background:var(--bg)}
 .incident .full{grid-column:1/-1}
 @media (max-width:560px){.incident{grid-template-columns:minmax(0,1fr)}}
-.q{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.q:first-child{border-top:0}
-.yn{display:flex;gap:4px}
-.yn input{position:absolute;opacity:0}
-.yn label{font-size:.9rem;font-weight:600;border:1px solid var(--line);border-radius:5px;padding:8px 16px;cursor:pointer;color:var(--muted)}
-.yn input:checked+label{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
 .note{border-left:4px solid var(--info);background:var(--info-soft);padding:12px 14px;border-radius:0 6px 6px 0;font-size:.95rem}
 .note.warn{border-color:var(--warn);background:var(--warn-soft)}
 .note.ok{border-color:var(--ok);background:var(--ok-soft)}
@@ -92,44 +86,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div id="app"></div>
   <footer>
     DEMO ONLY. Follows the questions on Indiana's <a href="https://www.in.gov/courts/iocs/publications/po-forms/">PO-0100 (rev. 07/2026)</a>, some shortened. Not legal advice, not affiliated with the courts.
-    <span class="ours-tag">Our tool</span> marks Team 4's additions. <a href="index.html">Back to the prototype</a>.
+    <span class="ours-tag">Our tool</span> marks the pre-signing check.
   </footer>
 </div>
 
 <script>
-const STEPS=["Type of order","Relationship","Respondent and cases","What happened","What you are asking for","Safety questions","Check before you sign","Sign"];
-const OURS=new Set([5,6]);
+const STEPS=["Type of order","Relationship","Respondent and cases","What happened","What you are asking for","Before you sign","Practice PDF"];
+const INCIDENT_STEP=3;
+const REVIEW_STEP=5;
 const GROUNDS=[["dv","I am or have been a victim of domestic or family violence"],["sa","I am or have been a victim of a sex offense"],["stalking","I am or have been a victim of stalking"],["harass","I am or have been a victim of repeated acts of harassment"]];
+const NO_REMINDERS="No reminders from these checks. Review your answers before continuing.";
 const RELS=["The Respondent is my spouse","The Respondent used to be my spouse","We lived together in an intimate relationship","We have a child in common","We are dating, or have dated","We are, or have been, in a sexual relationship","We are related by blood or adoption","We are, or used to be, related by marriage","The Respondent is, or was, my guardian","The Respondent is, or was, my ward","The Respondent is, or was, my custodian","The Respondent is, or was, my foster parent","None of these (not a family or household member)"];
 const ACTS=["Attempted to cause physical harm to me","Threatened to cause physical harm to me","Caused physical harm to me","Placed me in fear of physical harm","Caused me to engage in sexual activity by force, threat or duress","Committed stalking against me","Committed a sex offense against me","Committed animal cruelty to threaten or intimidate a family or household member","Committed repeated acts of harassment against me"];
 const RELIEF=[["nocontact","Prohibit the Respondent from contacting or communicating with me"],["noviolence","Prohibit the Respondent from committing or threatening violence, stalking or sex offenses against me"],["stayaway","Order the Respondent to stay away from my residence, school, work or other place"],["tracking","Prohibit the Respondent from using a tracking device to find me"],["evict","Evict the Respondent from my residence"],["animals","Protect animals in my household"],["parenting","Arrangements for parenting time with our minor child(ren) (hearing required)"],["attorney","Order the Respondent to pay my attorney fees (hearing required)"],["rent","Order the Respondent to pay rent for my residence (hearing required)"],["childsupport","Order the Respondent to pay child support (hearing required)"],["spousal","Order the Respondent to pay support or maintenance for me (hearing required)"],["firearm","Prohibit the Respondent from using or possessing a firearm, ammunition or deadly weapon"]];
-const QUESTIONS=[["recent","Did an incident happen in the last 3 days?"],["threat","Has the person threatened to kill you or someone close to you?"],["weapon","Does the person have access to a gun or other weapon?"],["choke","Has the person ever choked or strangled you?"],["kids","Are children at risk?"],["release","Is the person about to be released or likely to contact you soon?"]];
 const PII=/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b)|(\b\d{3}-\d{2}-\d{4}\b)|(\b\d{2,5}\s+\w+(\s\w+)?\s+(St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Ct|Court)\b)/i;
 
 // Example data only. Fictional people and places.
 const example=()=>({grounds:["stalking"],rel:"None of these (not a family or household member)",age:"34",cases:"",county:"incident",
   acts:["Placed me in fear of physical harm","Committed stalking against me"],
   incidents:[{date:"",place:"Outside my job",what:"He waited by my car after my shift and followed me home. Call me at 317-555-0142 if needed.",who:"Me"}],
-  relief:["nocontact","stayaway"],answers:{recent:"yes",threat:"no",weapon:"yes",choke:"no",kids:"no",release:"no"}});
+  relief:["nocontact","stayaway"]});
 let s=example(), step=-1;
+let returnToReview=false;
 
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const demoLine=()=>`<div class="stepdemo">DEMO ONLY · Example data only. Nothing is sent.</div>`;
-const stepBar=()=>`<ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""} ${OURS.has(i)?"ours":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
+const stepBar=()=>`<ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""} ${i===REVIEW_STEP?"ours":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
 const checks=(name,list,sel,val=x=>x,lab=x=>x)=>`<div class="group">${list.map(o=>`<label class="opt"><input type="checkbox" data-arr="${name}" value="${esc(val(o))}" ${sel.includes(val(o))?"checked":""}><span>${esc(lab(o))}</span></label>`).join("")}</div>`;
 
 function notes(){
   const out=[], filled=s.incidents.filter(i=>i.what.trim());
-  if(s.grounds.includes("stalking")&&filled.length<2) out.push(["info",`Stalking means repeated conduct (IC 35-45-10-1). If it happened more than once, add each incident in Question 8.`]);
+  if(s.grounds.includes("stalking")&&filled.length<2) out.push(["info",`Stalking means repeated conduct (IC 35-45-10-1). If it happened more than once, add each incident in Question 8.`,"add"]);
   if(s.grounds.length===1&&s.grounds[0]==="harass") out.push(["info",`Harassment alone needs a hearing first, within 30 days.`]);
   s.incidents.forEach((i,n)=>{
-    const m=[]; if(!i.date)m.push("date"); if(!i.place.trim())m.push("place"); if(!i.what.trim())m.push("what happened"); if(!i.who.trim())m.push("who was there");
-    if(m.length) out.push(["info",`Incident ${n+1} has no ${m.join(", ")}. Approximate is fine.`]);
-    if(PII.test(i.what+" "+i.place+" "+i.who)) out.push(["warn",`Incident ${n+1} may include a phone number or address. This form is public, and the other party may see it. Put contact details on PO-0104 instead.`]);
+    const fields=[["d"+n,"date",i.date],["p"+n,"place",i.place],["w"+n,"what happened",i.what],["x"+n,"who was there",i.who]];
+    const missing=fields.filter(([, ,value])=>!value.trim());
+    if(missing.length) out.push(["info",`Incident ${n+1} has no ${missing.map(([,label])=>label).join(", ")}. Approximate is fine.`,missing[0][0]]);
+    const confidential=fields.slice(1).find(([, ,value])=>PII.test(value));
+    if(confidential) out.push(["warn",`Incident ${n+1} may include a phone number or address. This form is public, and the other party may see it. Use PO-0104 for confidential contact information.`,confidential[0]]);
   });
-  if(s.answers.weapon==="yes"&&!s.relief.includes("firearm")) out.push(["info",`You said the person may have a weapon. Question 9 has a firearms option you haven't checked. It's your choice.`]);
-  if(!s.acts.length) out.push(["info",`Question 7 has nothing checked.`]);
+  if(!s.acts.length) out.push(["info",`Question 7 has nothing checked.`,"acts"]);
   return out;
 }
 
@@ -149,12 +146,10 @@ const VIEWS=[
    ${s.incidents.length>1?`<div class="full"><button class="btn link" data-rm="${n}" type="button">Remove incident #${n+1}</button></div>`:""}</div>`).join("")}</div>
   <button class="btn link" id="add" type="button">+ Add another incident</button></div></div>`,
  ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1])}`,
- ()=>`<h2>Safety questions <span class="ours-tag">Our tool</span></h2><p class="sub">Not on PO-0100. A yes shows court staff a "Review promptly" tag. It never changes your place in line or whether you're accepted.</p>
-  <div>${QUESTIONS.map(([k,q])=>`<div class="q"><span>${q}</span><div class="yn">${["yes","no","unsure"].map(v=>`<input type="radio" name="q-${k}" id="q-${k}-${v}" value="${v}" ${s.answers[k]===v?"checked":""}><label for="q-${k}-${v}">${v[0].toUpperCase()+v.slice(1)}</label>`).join("")}</div></div>`).join("")}</div>`,
- ()=>{const c=notes();return `<h2>Check before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">Suggestions only. <b>You can file either way.</b> Not legal advice.</p>
-  <div class="legend"><span><i style="background:var(--info)"></i>May be missing</span><span><i style="background:var(--warn)"></i>Privacy</span><span><i style="background:var(--ok)"></i>All set</span></div>
-  <div class="stack" style="margin-top:12px">${c.length?c.map(([k,t])=>`<div class="note ${k}"><b>${k==="warn"?"Privacy":"You may want to check"}</b>${t}</div>`).join(""):`<div class="note ok"><b>No notes</b>Nothing looks missing.</div>`}</div>`},
- ()=>`<h2>Sign</h2><div class="note warn"><b>Demo only</b>In the real service you'd sign under penalty of perjury. This demo files nothing.</div>${dlBox()}`
+ ()=>{const c=notes();return `<h2>Before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">Review any reminders you find useful. You can continue without making changes.</p>
+  <div class="legend"><span><i style="background:var(--info)"></i>May be missing</span><span><i style="background:var(--warn)"></i>Privacy</span></div>
+  <div class="stack" style="margin-top:12px">${c.length?c.map(([k,t,target])=>`<div class="note ${k}"><b>${k==="warn"?"Privacy":"You may want to check"}</b>${t}${target?` <button class="btn link" type="button" data-review-target="${target}">Review answer</button>`:""}</div>`).join(""):`<div class="note ok">${NO_REMINDERS}</div>`}</div>`},
+ ()=>`<h2>Download your practice petition</h2>${dlBox()}`
 ];
 
 /* ---------- Practice-copy PDF (built in the browser; follows PO-0100 question order) ---------- */
@@ -229,7 +224,7 @@ function buildPdf(withNotes){
   if(withNotes){doc.addPage();y=TOP;
     para("Notes from \"Check before you sign\"",{st:"bold",sz:14,gap:2});
     para("Not part of the court form. These are suggestions, not requirements. You can file either way. This is not legal advice.",{st:"italic",sz:10,gap:8});
-    const c=notes();if(!c.length)para("Nothing looks missing.");
+const c=notes();if(!c.length)para(NO_REMINDERS);
     c.forEach(([k,t])=>{para((k==="warn"?"PRIVACY: ":"YOU MAY WANT TO CHECK: ")+t,{gap:7})});
   }
 
@@ -335,7 +330,7 @@ async function buildOfficialPdf(withNotes){
     const pg=doc.addPage([612,792]);let y=90;
     pg.drawText('Notes from "Check before you sign" (not part of the court form)',{x:72,y:H-y,size:13,font:bold});y+=20;
     pg.drawText("Remove this page before you file. These are suggestions, not requirements, and not legal advice.",{x:72,y:H-y,size:9,font,color:rgb(.25,.25,.25)});y+=26;
-    const c=notes();(c.length?c:[["ok","Nothing looks missing."]]).forEach(([k,t])=>wrap((k==="warn"?"PRIVACY: ":"YOU MAY WANT TO CHECK: ")+t,468,10.5).concat([""]).forEach(l=>{pg.drawText(l,{x:72,y:H-y,size:10.5,font,color:ink});y+=14.5}));
+  const c=notes();(c.length?c:[["ok",NO_REMINDERS]]).forEach(([k,t])=>wrap((k==="warn"?"PRIVACY: ":k==="info"?"YOU MAY WANT TO CHECK: ":"")+t,468,10.5).concat([""]).forEach(l=>{pg.drawText(l,{x:72,y:H-y,size:10.5,font,color:ink});y+=14.5}));
   }
 
   // Margin stamp on every page. It sits in the blank top margin, so it never covers the court's text.
@@ -372,19 +367,32 @@ function render(){
     <li><b>Nothing here is filed or sent.</b> To file for real: <a href="https://www.in.gov/courts/selfservice/protection-orders/">in.gov/courts/selfservice/protection-orders</a>.</li>
     <li>In danger now? Call <b>911</b>. 24-hour hotline: <b>1-800-332-7385</b>.</li>
     <li>Example data is filled in. <b>Don't type real names, addresses or phone numbers.</b></li></ul>
-    <div class="nav"><a class="btn" href="index.html">Back to prototype</a><button class="btn demo" id="go" type="button">I understand this is a demo: start walkthrough</button></div></div>`;return}
+    <div class="nav"><button class="btn demo" id="go" type="button">Start sample petition</button></div></div>`;return}
   if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>No petition was filed. For a real order, see the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' page</a> or call 1-800-332-7385.</p>${dlBox()}
-    <div class="nav"><button class="btn" id="restart" type="button">Restart demo</button><a class="btn primary" href="index.html">See the court staff view</a></div></div>`;return}
+    <div class="nav"><button class="btn" id="restart" type="button">Restart demo</button></div></div>`;return}
   $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${VIEWS[step]()}</section>
-   <div class="nav"><button class="btn" id="back" type="button">Back</button>${step===STEPS.length-1?`<button class="btn demo" id="next" type="button">Finish demo (nothing is filed)</button>`:`<button class="btn primary" id="next" type="button">Continue</button>`}</div>`;
+   <div class="nav"><button class="btn" id="back" type="button">Back</button>${step===STEPS.length-1?`<button class="btn demo" id="next" type="button">Finish demo</button>`:`<button class="btn primary" id="next" type="button">${returnToReview?"Return to reminders":"Continue"}</button>`}</div>`;
 }
 
 document.addEventListener("click",e=>{
   const id=e.target.id;
-  if(id==="go"||id==="next"){step++;render();scrollTo(0,0)}
-  else if(id==="back"){step--;render();scrollTo(0,0)}
+  const reviewTarget=e.target.dataset.reviewTarget;
+  if(reviewTarget){
+    returnToReview=true;
+    step=INCIDENT_STEP;
+    render();
+    const field=reviewTarget==="acts"?document.querySelector('[data-arr="acts"]'):document.getElementById(reviewTarget);
+    field?.focus();
+  }
+  else if(id==="go"||id==="next"){
+    step=returnToReview?REVIEW_STEP:step+1;
+    returnToReview=false;
+    render();
+    scrollTo(0,0);
+  }
+  else if(id==="back"){returnToReview=false;step--;render();scrollTo(0,0)}
   else if(id==="dl"){downloadPdf()}
-  else if(id==="restart"){s=example();step=-1;render()}
+  else if(id==="restart"){s=example();step=-1;returnToReview=false;incNotes=false;render()}
   else if(id==="add"){s.incidents.push({date:"",place:"",what:"",who:""});render()}
   else if(e.target.dataset.rm!==undefined){s.incidents.splice(+e.target.dataset.rm,1);render()}
   else if(id==="exit"){location.replace("https://www.weather.gov/")}
@@ -395,7 +403,6 @@ document.addEventListener("change",e=>{
   else if(t.dataset.arr){const a=s[t.dataset.arr];t.checked?a.includes(t.value)||a.push(t.value):a.splice(a.indexOf(t.value),1)}
   else if(t.name==="rel")s.rel=t.value;
   else if(t.name==="county")s.county=t.value;
-  else if(t.name&&t.name.startsWith("q-"))s.answers[t.name.slice(2)]=t.value;
 });
 document.addEventListener("input",e=>{
   const t=e.target;
