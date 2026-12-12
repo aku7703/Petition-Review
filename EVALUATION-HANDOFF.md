@@ -2,7 +2,7 @@
 
 ## What the product does
 
-Petition Review helps a person filing without a lawyer check the incident section of an Indiana PO-0100 petition before signing. Optional reminders identify missing incident details, one described incident on a stalking petition, and common patterns that might be confidential. A reviewer can jump to the relevant answer and return to see the check update. The final step produces a practice PDF in the browser. The demo uses fictional inputs and sends nothing to a court.
+Petition Review helps a person filing without a lawyer check the incident section of an Indiana PO-0100 petition before signing. The flagger uses fixed rules and does not use AI. Optional reminders identify missing incident details, one described incident on a stalking petition, and common patterns that might be confidential. A reviewer can jump to the relevant answer and return to see the check update. The final step produces a practice PDF in the browser. The demo uses fictional inputs and sends nothing to a court.
 
 ## What we tested
 
