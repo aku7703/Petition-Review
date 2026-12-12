@@ -44,6 +44,7 @@ h2{font-family:var(--f-display);font-size:1.3rem;line-height:1.25;margin:0 0 6px
 .steps li{padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:var(--sunk);color:var(--muted);font-weight:600;font-size:.82rem}
 .steps li.done{background:var(--surface);color:var(--accent)}
 .steps li.done::before{content:"\2713\00a0"}
+.stepbtn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .steps-compact{display:none;margin:0 0 12px;font-weight:600;color:var(--accent)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:560px){.steps{display:none}.steps-compact{display:block}h1{font-size:1.3rem;margin-bottom:10px}.demobar .row{flex-wrap:nowrap}.demobar .row>span{flex:1;font-size:.8rem}.exit{flex-shrink:0;padding:4px 10px}.exit .kbd{display:none}.masthead{padding:8px 16px}.masthead .row{flex-wrap:wrap;gap:0 12px}.wrap{padding-top:14px}}
@@ -135,7 +136,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
   <div class="ovbox">
     <p class="ovtag" role="note">DEMO ONLY · class prototype, not a court website · fictional example data</p>
-    <div class="ovhead"><h2 id="ov-title">See how it works in 30 seconds</h2></div>
+    <div class="ovhead" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h2 id="ov-title">See how it works in 30 seconds</h2><button class="btn" id="ov-close" type="button" aria-label="Close the overview">Close</button></div>
     <div class="stage">
       <div class="scene" data-cap="1. Answer the petition questions as usual. Example data is filled in.">
         <div class="mlabel">Place</div><div class="mfield">Outside my job</div>
@@ -189,7 +190,9 @@ const NO_REMINDERS="No reminders from these checks. Review your answers before c
 const RELS=["The Respondent is my spouse","The Respondent used to be my spouse","We lived together in an intimate relationship","We have a child in common","We are dating, or have dated","We are, or have been, in a sexual relationship","We are related by blood or adoption","We are, or used to be, related by marriage","The Respondent is, or was, my guardian","The Respondent is, or was, my ward","The Respondent is, or was, my custodian","The Respondent is, or was, my foster parent","None of these (not a family or household member)"];
 const ACTS=["Attempted to cause physical harm to me","Threatened to cause physical harm to me","Caused physical harm to me","Placed me in fear of physical harm","Caused me to engage in sexual activity by force, threat or duress","Committed stalking against me","Committed a sex offense against me","Committed animal cruelty to threaten or intimidate a family or household member","Committed repeated acts of harassment against me"];
 const RELIEF=[["nocontact","Prohibit the Respondent from contacting or communicating with me"],["noviolence","Prohibit the Respondent from committing or threatening violence, stalking or sex offenses against me"],["stayaway","Order the Respondent to stay away from my residence, school, work or other place"],["tracking","Prohibit the Respondent from using a tracking device to find me"],["evict","Evict the Respondent from my residence"],["animals","Protect animals in my household"],["parenting","Arrangements for parenting time with our minor child(ren) (hearing required)"],["attorney","Order the Respondent to pay my attorney fees (hearing required)"],["rent","Order the Respondent to pay rent for my residence (hearing required)"],["childsupport","Order the Respondent to pay child support (hearing required)"],["spousal","Order the Respondent to pay support or maintenance for me (hearing required)"],["firearm","Prohibit the Respondent from using or possessing a firearm, ammunition or deadly weapon"]];
-const PII=/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b)|(\(\d{3}\)\s*\d{3}[-.\s]?\d{4}\b)|(\b\d{3}-\d{2}-\d{4}\b)|(\b\d{2,5}\s+\w+(?:\s\w+)?\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Ct|Court)\b)|(\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b)/i;
+const PII_BASE=/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b)|(\(\d{3}\)\s*\d{3}[-.\s]?\d{4}\b)|(\b\d{3}-\d{2}-\d{4}\b)|(\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b)/i;
+const ADDRESS=/\b\d{1,5}\s+(?:[A-Z][A-Za-z.'-]*\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Ct|Court|Way|Pl|Place)\b/;
+const PII={test:v=>PII_BASE.test(v)||ADDRESS.test(v)};
 
 // Example data only. Fictional people and places.
 const example=()=>({grounds:["stalking"],rel:"None of these (not a family or household member)",age:"34",cases:"",county:"incident",
@@ -202,7 +205,7 @@ let returnToReview=false, reviewNote="";
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const demoLine=()=>`<div class="stepdemo">Demo · example data only · nothing is sent or saved</div>`;
-const stepBar=()=>`<p class="steps-compact">Step ${step+1} of ${STEPS.length}: ${STEPS[step]}</p><ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
+const stepBar=()=>`<p class="steps-compact">Step ${step+1} of ${STEPS.length}: ${STEPS[step]}</p><ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""}" ${i===step?'aria-current="step"':""}>${i<step?`<button type="button" class="stepbtn" data-goto="${i}">${i+1}. ${t}</button>`:`${i+1}. ${t}`}</li>`).join("")}</ol>`;
 const checks=(name,list,sel,val=x=>x,lab=x=>x,aria="Options")=>`<div class="group" role="group" aria-label="${aria}">${list.map(o=>`<label class="opt"><input type="checkbox" data-arr="${name}" value="${esc(val(o))}" ${sel.includes(val(o))?"checked":""}><span>${esc(lab(o))}</span></label>`).join("")}</div>`;
 
 function notes(){
@@ -221,7 +224,7 @@ function notes(){
   s.incidents.forEach((i,n)=>{
     const fields=[["d"+n,"date",i.date],["p"+n,"place",i.place],["w"+n,"what happened",i.what],["x"+n,"who was there",i.who]];
     const missing=fields.filter(([, ,value])=>!value.trim());
-    if(missing.length) out.push(["info",`Incident ${n+1} has no ${missing.map(([,label])=>label).join(", ")}. Approximate is fine.`,missing[0][0]]);
+    if(missing.length) out.push(["info",`Incident ${n+1} has no ${missing.map(([,label])=>label).join(", ")}. A close date or a general description is fine.`,missing[0][0]]);
     const confidential=fields.slice(1).find(([, ,value])=>PII.test(value));
     if(confidential) out.push(["warn",`Incident ${n+1} may contain personal contact information or an identifier. Check what belongs in the public petition. See PO-0104 for confidential information.`,confidential[0]]);
     const description=i.what.trim();
@@ -249,18 +252,18 @@ function notes(){
 const VIEWS=[
  ()=>`<h2>What kind of protection are you asking for?</h2><p class="sub"><span class="qn">PO-0100 · Question 1</span> Check those that apply.</p>${checks("grounds",GROUNDS,s.grounds,g=>g[0],g=>g[1],"Question 1, type of protection")}`,
  ()=>`<h2>How do you know the Respondent?</h2><p class="sub"><span class="qn">PO-0100 · Question 2</span> Pick the one that fits best. The Respondent is the person you are asking for protection from.</p><div class="group" role="group" aria-label="Question 2, relationship">${RELS.map(r=>`<label class="opt"><input type="radio" name="rel" value="${esc(r)}" ${s.rel===r?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`,
- ()=>`<h2>About the Respondent and other cases</h2><div class="stack"><div><label class="lbl" for="age"><span class="qn">Question 3</span> How old is the Respondent?</label><input type="number" id="age" data-f="age" value="${esc(s.age)}" min="0"></div>
+ ()=>`<h2>About the Respondent and other cases</h2><div class="stack"><div><label class="lbl" for="age"><span class="qn">Question 3</span> How old is the Respondent?</label><span class="hint">Leave this blank if you do not know.</span><input type="text" inputmode="numeric" id="age" data-f="age" value="${esc(s.age)}" autocomplete="off"></div>
   <div><label class="lbl" for="cases"><span class="qn">Question 4</span> Other cases involving you, the Respondent or your child<span class="hint">Divorce, paternity, criminal or other protection orders.</span></label><textarea id="cases" data-f="cases">${esc(s.cases)}</textarea></div>
   <div><span class="lbl"><span class="qn">Question 5</span> Why are you filing in this county?</span><div class="group" role="group" aria-label="Question 5, why this county">${[["respondent","The Respondent lives in this county"],["incident","The incident(s) happened in this county"],["me","I live in this county"]].map(([v,t])=>`<label class="opt"><input type="radio" name="county" value="${v}" ${s.county===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
   <div class="note"><b>Question 6 skipped</b>It asks for an address, so the demo leaves it out.</div></div>`,
  ()=>`<h2>What happened</h2><div class="stack"><div><span class="lbl"><span class="qn">Question 7</span> What did the Respondent do? <span class="hint">Check those that apply.</span></span>${checks("acts",ACTS,s.acts,x=>x,x=>x,"Question 7, what the Respondent did")}</div>
   <div><span class="lbl"><span class="qn">Question 8</span> Describe each incident<span class="hint">Date, place, what happened, and who was there. The example text is fictional: replace or clear it.</span></span>
-  <div class="stack">${s.incidents.map((i,n)=>`<div class="incident"><div><label class="lbl" for="d${n}">Date of incident #${n+1}<span class="hint">Approximate is fine.</span></label><input type="date" id="d${n}" data-i="${n}" data-k="date" value="${esc(i.date)}"></div>
+  <div class="stack">${s.incidents.map((i,n)=>`<div class="incident"><div><label class="lbl" for="d${n}">Date of incident #${n+1}<span class="hint">Pick the closest date you remember.</span></label><input type="date" id="d${n}" data-i="${n}" data-k="date" value="${esc(i.date)}"></div>
    <div><label class="lbl" for="p${n}">Place<span class="hint">General is fine, like "outside my work."</span></label><input type="text" id="p${n}" data-i="${n}" data-k="place" value="${esc(i.place)}"></div>
    <div class="full"><label class="lbl" for="w${n}">What happened</label><textarea id="w${n}" data-i="${n}" data-k="what">${esc(i.what)}</textarea></div>
    <div class="full"><label class="lbl" for="x${n}">Who was there</label><input type="text" id="x${n}" data-i="${n}" data-k="who" value="${esc(i.who)}"></div>
    ${s.incidents.length>1?`<div class="full"><button class="btn link" data-rm="${n}" type="button">Remove incident #${n+1}</button></div>`:""}</div>`).join("")}</div>
-  <button class="btn link" id="add" type="button">+ Add another incident</button></div></div>`,
+  <button class="btn link" id="add" type="button">+ Add another incident</button> <button class="btn link" id="clearinc" type="button">Clear the example incident</button></div></div>`,
  ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1],"Question 9, what you ask the court to order")}`,
  ()=>{const c=notes();return `<h2>Before you sign <span class="ours-tag">Optional check</span></h2><p class="sub">Review any reminders you find useful. You can continue without making changes.</p>
   <p class="note">The reminders use fixed rules and do not use AI.</p>
@@ -504,7 +507,7 @@ function render(){
     <div class="nav"><button class="btn" id="watch2" type="button">Watch the 30-second overview</button><button class="btn primary" id="go" type="button">Start sample petition</button></div></div>`;return}
   if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>No petition was filed. For a real order, see the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' page</a> or call 1-800-332-7385.</p>${dlBox()}
     <div class="nav"><button class="btn" id="back2" type="button">Back to my answers</button><button class="btn" id="restart" type="button">Restart demo</button></div></div>`;return}
-  $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${returnToReview&&reviewNote?`<div class="note" role="status" style="margin-bottom:14px"><b>Reminder</b>${esc(reviewNote)}</div>`:""}${VIEWS[step]()}</section>
+  $("#app").innerHTML=`<h1>Sample petition: Order for Protection (PO-0100)</h1>${stepBar()}${demoLine()}<section class="panel">${returnToReview&&reviewNote?`<div class="note" role="status" style="margin-bottom:14px"><b>Reminder</b>${esc(reviewNote)}</div>`:""}${VIEWS[step]()}</section>
    <div class="nav"><button class="btn" id="back" type="button">Back</button>${step===STEPS.length-1?`<button class="btn primary" id="next" type="button">Finish demo</button>`:`<button class="btn primary" id="next" type="button">${returnToReview?"Return to reminders":"Continue"}</button>`}</div>`;
   $("#sr").textContent=`Step ${step+1} of ${STEPS.length}: ${STEPS[step]}`;
 }
@@ -521,6 +524,7 @@ document.addEventListener("click",e=>{
     render();
     $(selector)?.focus();
   }
+  else if(e.target.dataset.goto!==undefined){returnToReview=false;reviewNote="";step=+e.target.dataset.goto;render();scrollTo(0,0);focusHeading()}
   else if(id==="go"||id==="next"){
     step=returnToReview?REVIEW_STEP:step+1;
     returnToReview=false;reviewNote="";
@@ -531,6 +535,7 @@ document.addEventListener("click",e=>{
   else if(id==="back2"){step=STEPS.length-1;render();scrollTo(0,0);focusHeading()}
   else if(id==="dl"){downloadPdf()}
   else if(id==="restart"){if(!confirm("Start over? Your answers will be cleared."))return;s=example();step=-1;returnToReview=false;reviewNote="";incNotes=false;render();focusHeading()}
+  else if(id==="clearinc"){s.incidents=[{date:"",place:"",what:"",who:""}];render();$("#d0")?.focus()}
   else if(id==="add"){s.incidents.push({date:"",place:"",what:"",who:""});render();$("#d"+(s.incidents.length-1))?.focus()}
   else if(e.target.dataset.rm!==undefined){const k=+e.target.dataset.rm,i=s.incidents[k];if((i.what||i.place||i.who)&&!confirm("Remove incident #"+(k+1)+"? What you typed in it will be deleted."))return;s.incidents.splice(k,1);render();$("#add")?.focus()}
   else if(id==="exit"){location.replace("https://www.weather.gov/")}
@@ -567,6 +572,7 @@ function ovOpen(from){ov.opener=from||null;$("#ov").hidden=false;ovGo(0);$("#ov-
 function ovClose(){clearTimeout(ov.timer);clearInterval(ov.type);$("#ov").hidden=true;($("#go")||ov.opener||document.body).focus?.()}
 $("#ov-next").onclick=()=>ovGo(ov.i+1);
 $("#ov-replay").onclick=()=>ovGo(0);
+$("#ov-close").onclick=ovClose;
 $("#ov-skip").onclick=()=>{ovClose();if(step<0)$("#go")?.click()};
 $("#ov-pause").onclick=e=>{ov.paused=!ov.paused;e.target.textContent=ov.paused?"Play":"Pause";e.target.setAttribute("aria-pressed",ov.paused);if(ov.paused){clearTimeout(ov.timer)}else ovGo(ov.i)};
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")ovClose()});
