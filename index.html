@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>DEMO ONLY · Petition Review · CS4535 Team 4</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap">
-<!-- Makes the practice-copy PDF in the browser. Nothing is uploaded anywhere. -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<!-- PDF libraries are served from this site (vendor/), so opening the page contacts no third party. Nothing is uploaded. -->
+<script src="vendor/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=="></script>
+<script src="vendor/pdf-lib.min.js" integrity="sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ=="></script>
 <style>
 .dl{border:1px solid var(--info-line);background:var(--info-soft);border-radius:2px;padding:16px;margin-top:16px}
 .dl h3{margin:0 0 4px;font-family:var(--f-display);font-size:1.1rem}
@@ -16,34 +15,38 @@
 .dl p{margin:0 0 6px}
 /* Portal-inspired form conventions with Team 4 branding and a persistent demo notice. */
 :root{
-  --bg:#fff; --surface:#fff; --sunk:#f4f5f5; --line:#d0d5d7; --control-line:#a3adb2;
+  --bg:#fff; --surface:#fff; --sunk:#f4f5f5; --line:#d0d5d7; --control-line:#6f7b82;
   --fg:#292f32; --muted:#515d63; --accent:#17566b; --accent-ink:#fff; --accent-soft:#e7f0f3;
   --warn:#704b0b; --warn-soft:#fff6e3; --info:#205268; --info-soft:#e3f1f7; --info-line:#bed8e3;
   --ok:#265a3a; --ok-soft:#e8f3ed;
-  --demo:#97152b; --demo-ink:#fff; --demo-soft:#faeaed;
-  --f-display:"Bitter", Georgia, serif; --f-body:"Open Sans", system-ui, "Segoe UI", sans-serif;
+  --demo:#5c4100; --demo-ink:#fff; --demo-soft:#fff6e3;
+  --f-display:Georgia, "Times New Roman", serif; --f-body:system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --content-width:68rem;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55}
 a{color:var(--accent)}
-.demobar{position:sticky;top:0;z-index:10;background:var(--demo);color:var(--demo-ink);padding:10px 16px;font-size:.9rem}
+.demobar{position:sticky;top:0;z-index:10;background:var(--demo);color:var(--demo-ink);padding:6px 16px;font-size:.85rem;line-height:1.35}
 .demobar a{color:#fff}
 .demobar .row,.masthead .row{max-width:var(--content-width);margin:0 auto;display:flex;gap:8px 16px;align-items:center;justify-content:space-between}
 .demobar .row{flex-wrap:wrap}
-.exit{font:inherit;font-weight:700;background:#fff;color:var(--demo);border:1px solid #fff;border-radius:2px;padding:7px 12px;cursor:pointer}
+.exit{font:inherit;font-weight:700;background:#fff;color:var(--demo);border:1px solid #fff;border-radius:2px;padding:6px 12px;min-height:40px;cursor:pointer}
 .masthead{background:var(--accent);color:var(--accent-ink);border-bottom:4px solid var(--accent-soft);padding:13px 16px}
 .masthead strong{font-family:var(--f-display);font-size:1.2rem;font-weight:600}
 .masthead span{font-size:.85rem}
 .wrap{max-width:var(--content-width);margin:0 auto;padding:24px 16px 56px}
 h1{font-family:var(--f-display);font-size:clamp(1.55rem,4vw,2rem);line-height:1.2;margin:0 0 16px}
-h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 6px}
+h2{font-family:var(--f-display);font-size:1.3rem;line-height:1.25;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 16px}
-.panel{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:2px;padding:clamp(14px,3vw,24px)}
-.stepdemo{border-left:3px solid var(--demo);background:var(--demo-soft);color:var(--demo);font-weight:700;padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:0;padding:clamp(14px,3vw,24px)}
+.stepdemo{color:var(--muted);font-weight:600;padding:0;margin:0 0 12px;font-size:.85rem}
 .steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 18px;padding:0}
 .steps li{padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:var(--sunk);color:var(--muted);font-weight:600;font-size:.82rem}
 .steps li.done{background:var(--surface);color:var(--accent)}
+.steps li.done::before{content:"\2713\00a0"}
+.steps-compact{display:none;margin:0 0 12px;font-weight:600;color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){.steps{display:none}.steps-compact{display:block}h1{font-size:1.3rem;margin-bottom:10px}.demobar .row{flex-wrap:nowrap}.demobar .row>span{flex:1;font-size:.8rem}.exit{flex-shrink:0;padding:4px 10px}.exit .kbd{display:none}.masthead{padding:8px 16px}.masthead .row{flex-wrap:wrap;gap:0 12px}.wrap{padding-top:14px}}
 .steps li.here{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .stack{display:flex;flex-direction:column;gap:14px}
 .lbl{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
@@ -57,18 +60,21 @@ textarea{min-height:72px}
 .incident{border:1px solid var(--line);border-radius:2px;padding:14px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;background:var(--sunk)}
 .incident .full{grid-column:1/-1}
 @media (max-width:560px){.incident{grid-template-columns:minmax(0,1fr)}}
-.note{border-left:4px solid var(--info);background:var(--info-soft);padding:12px 14px;border-radius:0 2px 2px 0;font-size:.95rem}
-.note.warn{border-color:var(--warn);background:var(--warn-soft)}
-.note.ok{border-color:var(--ok);background:var(--ok-soft)}
+.note{border:1px solid var(--info-line);background:var(--info-soft);padding:12px 14px;border-radius:2px;font-size:.95rem}
+.note.warn{border-color:#e4c98f;background:var(--warn-soft)}
+.note.warn b{color:var(--warn)}
+.note.ok{border-color:#b7d8c3;background:var(--ok-soft)}
+.note.ok b{color:var(--ok)}
+.note b{color:var(--info)}
 .note b{display:block;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
 .note a{color:inherit}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:20px}
-.btn{font:inherit;font-weight:600;border-radius:2px;padding:8px 14px;cursor:pointer;border:1px solid var(--control-line);background:var(--surface);color:var(--fg)}
+.btn{font:inherit;font-weight:600;border-radius:2px;padding:8px 14px;min-height:44px;cursor:pointer;border:1px solid var(--control-line);background:var(--surface);color:var(--fg)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.link{border:0;background:none;color:var(--accent);padding:4px 0}
-.gate{border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--surface);border-radius:2px;padding:clamp(14px,3vw,26px)}
+.btn.link{border:0;background:none;color:var(--accent);padding:8px 4px;min-height:44px;text-decoration:underline}
+.gate{border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--surface);border-radius:0;padding:clamp(14px,3vw,26px)}
 .gate ul{padding-left:20px}
 .ours-tag{display:inline-block;font-family:var(--f-body);font-size:.78rem;font-weight:700;background:var(--info-soft);color:var(--info);border:1px solid var(--info-line);border-radius:2px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
@@ -78,7 +84,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
 /* Product overview popup: opens on load, auto-advances unless reduced motion, can be skipped or replayed. */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(10,30,40,.72);display:grid;place-items:center;padding:16px}
 .ov[hidden]{display:none}
-.ovbox{background:var(--surface);color:var(--fg);width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:2px;border-top:4px solid var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ovbox{background:var(--surface);color:var(--fg);width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:0;border-top:4px solid var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .ovtag{margin:0;padding:8px 22px;background:var(--demo-soft);color:var(--demo);font-size:.8rem;font-weight:700}
 .ovhead{padding:14px 22px 0}.ovhead h2{margin:0;font-size:1.25rem}
 .stage{margin:14px 22px;border:1px solid var(--line);background:var(--sunk);min-height:250px;padding:16px;position:relative;overflow:hidden}
@@ -94,11 +100,11 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
 .mbtn.press{animation:press .6s 1.4s both}
 @keyframes press{50%{transform:scale(1.15);background:var(--info-soft)}}
 .mpdf{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
-.mpage{background:#fff;border:1px solid var(--control-line);aspect-ratio:8.5/11;padding:8px;font-size:.5rem;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mpage{background:#fff;border:1px solid var(--control-line);aspect-ratio:8.5/11;padding:8px;font-size:11px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .mpage i{display:block;height:4px;background:var(--line);margin:4px 0}
 .mpage i.f{background:var(--accent);width:70%;animation:rise .5s .6s both}
 .ovcap{margin:0 22px;font-weight:600;min-height:3.2em}
-.ovfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 22px 20px}
+.ovfoot{position:sticky;bottom:0;background:var(--surface);padding-top:10px!important;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 22px 20px}
 .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
 .masthead .row a{color:var(--accent-ink);font-size:.85rem}
 @media (prefers-reduced-motion:reduce){.scene,.mnote,.mpage i.f,.mbtn.press{animation:none!important}.caret::after{animation:none}}
@@ -106,10 +112,10 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
 </head>
 <body>
 
-<div class="demobar" role="alert">
+<div class="demobar" role="note">
   <div class="row">
-    <span><strong>DEMO ONLY</strong> — Northeastern class project. This is not a court website. Nothing is sent. <a href="https://www.in.gov/courts/selfservice/protection-orders/" rel="noopener">Real protection order help</a> · Hotline 1-800-332-7385</span>
-    <button class="exit" id="exit" type="button">Quick exit</button>
+    <span><strong>DEMO ONLY</strong> · class project, not a court website · nothing is sent · <a href="https://www.in.gov/courts/selfservice/protection-orders/" target="_blank" rel="noopener">Real help</a></span>
+    <button class="exit" id="exit" type="button" title="Leave this page now. Pressing Esc twice does the same.">Quick exit<span class="kbd"> (Esc Esc)</span></button>
   </div>
 </div>
 
@@ -117,10 +123,11 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
   <div class="row"><strong>Petition Review</strong><span>CS4535 Team 4 · <button class="btn link" id="watch" type="button" style="color:#fff;text-decoration:underline">Watch the 30-second overview</button></span></div>
 </header>
 <main class="wrap">
+  <div id="sr" class="sr" role="status" aria-live="polite"></div>
   <div id="app"></div>
   <footer>
     DEMO ONLY. Follows the questions on Indiana's <a href="https://www.in.gov/courts/iocs/publications/po-forms/">PO-0100 (rev. 07/2026)</a>, some shortened. Not legal advice, not affiliated with the courts.
-    <span class="ours-tag">Our tool</span> marks the pre-signing check.
+    <span class="ours-tag">Optional check</span> marks the pre-signing check.
   </footer>
 </main>
 
@@ -129,7 +136,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
   <div class="ovbox">
     <p class="ovtag" role="note">DEMO ONLY · class prototype, not a court website · fictional example data</p>
     <div class="ovhead"><h2 id="ov-title">See how it works in 30 seconds</h2></div>
-    <div class="stage" aria-live="polite">
+    <div class="stage">
       <div class="scene" data-cap="1. Answer the petition questions as usual. Example data is filled in.">
         <div class="mlabel">Place</div><div class="mfield">Outside my job</div>
         <div class="mlabel">What happened</div><div class="mfield caret" id="typed" style="min-height:92px"></div>
@@ -138,8 +145,7 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
         <div class="note mnote"><b>You may want to check</b>Incident 1 has no date. Approximate is fine.</div>
         <div class="note warn mnote"><b>Privacy</b>Incident 1 may contain a phone number. See PO-0104 for confidential information.</div>
         <div class="note mnote"><b>You may want to check</b>Stalking means repeated conduct. If it happened more than once, add each incident.</div>
-        <div class="note mnote"><b>You may want to check</b>Incident 2 describes the event in very general terms.</div>
-      </div>
+              </div>
       <div class="scene" data-cap="3. Select Review answer to jump to the field, fix it, and come right back. Nothing blocks you.">
         <div class="note warn mnote"><b>Privacy</b>Incident 1 may contain a phone number. <span class="mbtn press">Review answer</span></div>
         <div class="mlabel">What happened</div><div class="mfield">He waited by my car after my shift and followed me home.</div>
@@ -150,13 +156,14 @@ footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid 
         <div><div class="note mnote"><b>Practice PDF</b>Your answers are drawn onto the form. Names, address and signature stay blank. Optional review notes go on a separate last page.</div></div></div>
       </div>
     </div>
-    <p class="ovcap" id="ov-cap"></p>
+    <p class="ovcap" id="ov-cap" aria-live="polite"></p>
     <div class="ovfoot">
       <div class="dots" id="ov-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="ov-pause" type="button" aria-pressed="false">Pause</button>
         <button class="btn" id="ov-replay" type="button">Replay</button>
         <button class="btn" id="ov-next" type="button">Next</button>
-        <button class="btn primary" id="ov-skip" type="button">Try the sample petition</button>
+        <button class="btn primary" id="ov-skip" type="button">Start the sample petition</button>
       </div>
     </div>
   </div>
@@ -190,13 +197,13 @@ const example=()=>({grounds:["stalking"],rel:"None of these (not a family or hou
   incidents:[{date:"",place:"Outside my job",what:"He waited by my car after my shift and followed me home. Call me at 317-555-0142 if needed.",who:"Me"}],
   relief:["nocontact","stayaway"]});
 let s=example(), step=-1;
-let returnToReview=false;
+let returnToReview=false, reviewNote="";
 
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const demoLine=()=>`<div class="stepdemo">DEMO ONLY · Example data only. Nothing is sent.</div>`;
-const stepBar=()=>`<ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
-const checks=(name,list,sel,val=x=>x,lab=x=>x)=>`<div class="group">${list.map(o=>`<label class="opt"><input type="checkbox" data-arr="${name}" value="${esc(val(o))}" ${sel.includes(val(o))?"checked":""}><span>${esc(lab(o))}</span></label>`).join("")}</div>`;
+const demoLine=()=>`<div class="stepdemo">Demo · example data only · nothing is sent or saved</div>`;
+const stepBar=()=>`<p class="steps-compact">Step ${step+1} of ${STEPS.length}: ${STEPS[step]}</p><ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
+const checks=(name,list,sel,val=x=>x,lab=x=>x,aria="Options")=>`<div class="group" role="group" aria-label="${aria}">${list.map(o=>`<label class="opt"><input type="checkbox" data-arr="${name}" value="${esc(val(o))}" ${sel.includes(val(o))?"checked":""}><span>${esc(lab(o))}</span></label>`).join("")}</div>`;
 
 function notes(){
   const out=[], filled=s.incidents.filter(i=>i.what.trim());
@@ -240,23 +247,23 @@ function notes(){
 }
 
 const VIEWS=[
- ()=>`<h2>What kind of protection are you asking for?</h2><p class="sub"><span class="qn">PO-0100 · Question 1</span> Check those that apply.</p>${checks("grounds",GROUNDS,s.grounds,g=>g[0],g=>g[1])}`,
- ()=>`<h2>How do you know the Respondent?</h2><p class="sub"><span class="qn">PO-0100 · Question 2</span> Pick the one that fits best.</p><div class="group">${RELS.map(r=>`<label class="opt"><input type="radio" name="rel" value="${esc(r)}" ${s.rel===r?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`,
- ()=>`<div class="stack"><div><label class="lbl" for="age"><span class="qn">Question 3</span> How old is the Respondent?</label><input type="number" id="age" data-f="age" value="${esc(s.age)}" min="0"></div>
+ ()=>`<h2>What kind of protection are you asking for?</h2><p class="sub"><span class="qn">PO-0100 · Question 1</span> Check those that apply.</p>${checks("grounds",GROUNDS,s.grounds,g=>g[0],g=>g[1],"Question 1, type of protection")}`,
+ ()=>`<h2>How do you know the Respondent?</h2><p class="sub"><span class="qn">PO-0100 · Question 2</span> Pick the one that fits best. The Respondent is the person you are asking for protection from.</p><div class="group" role="group" aria-label="Question 2, relationship">${RELS.map(r=>`<label class="opt"><input type="radio" name="rel" value="${esc(r)}" ${s.rel===r?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`,
+ ()=>`<h2>About the Respondent and other cases</h2><div class="stack"><div><label class="lbl" for="age"><span class="qn">Question 3</span> How old is the Respondent?</label><input type="number" id="age" data-f="age" value="${esc(s.age)}" min="0"></div>
   <div><label class="lbl" for="cases"><span class="qn">Question 4</span> Other cases involving you, the Respondent or your child<span class="hint">Divorce, paternity, criminal or other protection orders.</span></label><textarea id="cases" data-f="cases">${esc(s.cases)}</textarea></div>
-  <div><span class="lbl"><span class="qn">Question 5</span> Why are you filing in this county?</span><div class="group">${[["respondent","The Respondent lives in this county"],["incident","The incident(s) happened in this county"],["me","I live in this county"]].map(([v,t])=>`<label class="opt"><input type="radio" name="county" value="${v}" ${s.county===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
+  <div><span class="lbl"><span class="qn">Question 5</span> Why are you filing in this county?</span><div class="group" role="group" aria-label="Question 5, why this county">${[["respondent","The Respondent lives in this county"],["incident","The incident(s) happened in this county"],["me","I live in this county"]].map(([v,t])=>`<label class="opt"><input type="radio" name="county" value="${v}" ${s.county===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
   <div class="note"><b>Question 6 skipped</b>It asks for an address, so the demo leaves it out.</div></div>`,
- ()=>`<div class="stack"><div><span class="lbl"><span class="qn">Question 7</span> What did the Respondent do? <span class="hint">Check those that apply.</span></span>${checks("acts",ACTS,s.acts)}</div>
-  <div><span class="lbl"><span class="qn">Question 8</span> Describe each incident<span class="hint">Date, place, what happened, and who was there.</span></span>
+ ()=>`<h2>What happened</h2><div class="stack"><div><span class="lbl"><span class="qn">Question 7</span> What did the Respondent do? <span class="hint">Check those that apply.</span></span>${checks("acts",ACTS,s.acts,x=>x,x=>x,"Question 7, what the Respondent did")}</div>
+  <div><span class="lbl"><span class="qn">Question 8</span> Describe each incident<span class="hint">Date, place, what happened, and who was there. The example text is fictional: replace or clear it.</span></span>
   <div class="stack">${s.incidents.map((i,n)=>`<div class="incident"><div><label class="lbl" for="d${n}">Date of incident #${n+1}<span class="hint">Approximate is fine.</span></label><input type="date" id="d${n}" data-i="${n}" data-k="date" value="${esc(i.date)}"></div>
    <div><label class="lbl" for="p${n}">Place<span class="hint">General is fine, like "outside my work."</span></label><input type="text" id="p${n}" data-i="${n}" data-k="place" value="${esc(i.place)}"></div>
    <div class="full"><label class="lbl" for="w${n}">What happened</label><textarea id="w${n}" data-i="${n}" data-k="what">${esc(i.what)}</textarea></div>
    <div class="full"><label class="lbl" for="x${n}">Who was there</label><input type="text" id="x${n}" data-i="${n}" data-k="who" value="${esc(i.who)}"></div>
    ${s.incidents.length>1?`<div class="full"><button class="btn link" data-rm="${n}" type="button">Remove incident #${n+1}</button></div>`:""}</div>`).join("")}</div>
   <button class="btn link" id="add" type="button">+ Add another incident</button></div></div>`,
- ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1])}`,
- ()=>{const c=notes();return `<h2>Before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">Review any reminders you find useful. You can continue without making changes.</p>
-  <p class="note">The flagger uses fixed rules and does not use AI.</p>
+ ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1],"Question 9, what you ask the court to order")}`,
+ ()=>{const c=notes();return `<h2>Before you sign <span class="ours-tag">Optional check</span></h2><p class="sub">Review any reminders you find useful. You can continue without making changes.</p>
+  <p class="note">The reminders use fixed rules and do not use AI.</p>
   <div class="legend"><span><i style="background:var(--info)"></i>Review a detail</span><span><i style="background:var(--warn)"></i>Privacy</span></div>
   <div class="stack" style="margin-top:12px">${c.length?c.map(([k,t,target])=>`<div class="note ${k}"><b>${k==="warn"?"Privacy":"You may want to check"}</b>${t}${target?` <button class="btn link" type="button" data-review-target="${target}">Review answer</button>`:""}</div>`).join(""):`<div class="note ok">${NO_REMINDERS}</div>`}</div>`},
  ()=>`<h2>Download your practice petition</h2>${dlBox()}`
@@ -457,7 +464,7 @@ async function buildOfficialPdf(withNotes){
   }
 
   // Margin stamp on every page. It sits in the blank top margin, so it never covers the court's text.
-  doc.getPages().forEach(p=>p.drawText("Prepared with Petition Review Flags, a class prototype (CS4535 Team 4) not connected to any court. Check every answer before you sign.",{x:56,y:H-26,size:7.5,font,color:rgb(.64,.07,.16)}));
+  doc.getPages().forEach(p=>p.drawText("Prepared with Petition Review, a class prototype (CS4535 Team 4) not connected to any court. Check every answer before you sign.",{x:56,y:H-26,size:7.5,font,color:rgb(.64,.07,.16)}));
   doc.setTitle("PO-0100 with my answers (prepared with a class prototype)");
   return await doc.save();
 }
@@ -467,22 +474,26 @@ function saveBlob(bytes,name){
   const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
+const dlStatus=m=>{const el=$("#dlstatus");if(el)el.textContent=m};
 async function downloadPdf(){
+  dlStatus("Preparing your PDF…");
   try{
     if(!window.PDFLib)throw new Error("pdf-lib not loaded");
     saveBlob(await buildOfficialPdf(incNotes),"PO-0100-with-my-answers.pdf");
+    dlStatus("Downloaded PO-0100-with-my-answers.pdf. Nothing was uploaded.");
   }catch(err){
     console.warn("Could not fill the official form, using the practice copy instead:",err);
-    if(!window.jspdf){alert("The PDF tool could not load. Check your internet connection and try again.");return}
+    if(!window.jspdf){dlStatus("The PDF tool could not load. Reload the page and try again.");return}
     buildPdf(incNotes).save("practice-copy-protection-order-petition.pdf");
-    alert("We could not open the court's form here, so this is a plain practice copy that follows the same questions. Opening this demo from its web address (not as a saved file) fixes that.");
+    dlStatus("We could not open the court's form here, so this is a plain practice copy that follows the same questions. Open this demo from its web address, not as a saved file, to get the court's form.");
   }
 }
 const dlBox=()=>`<div class="dl"><h3>Take a copy with you</h3>
   <p>Your answers on the court's PO-0100, made on your device. Nothing is uploaded.</p>
   <p><b>Check every answer.</b> Names, case number, address and signature are left blank.</p>
   <label><input type="checkbox" id="incnotes" ${incNotes?"checked":""}> Add the notes as a separate last page</label>
-  <button class="btn primary" id="dl" type="button">Download PO-0100 with my answers (PDF)</button></div>`;
+  <button class="btn primary" id="dl" type="button">Download PO-0100 with my answers (PDF)</button>
+  <p id="dlstatus" class="hint" role="status" aria-live="polite"></p></div>`;
 
 function render(){
   if(step<0){$("#app").innerHTML=`<div class="gate"><h1>⚠ This is a demo, not the court's filing site</h1>
@@ -492,16 +503,19 @@ function render(){
     <li>Example data is filled in. <b>Don't type real names, addresses or phone numbers.</b></li></ul>
     <div class="nav"><button class="btn" id="watch2" type="button">Watch the 30-second overview</button><button class="btn primary" id="go" type="button">Start sample petition</button></div></div>`;return}
   if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>No petition was filed. For a real order, see the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' page</a> or call 1-800-332-7385.</p>${dlBox()}
-    <div class="nav"><button class="btn" id="restart" type="button">Restart demo</button></div></div>`;return}
-  $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${VIEWS[step]()}</section>
+    <div class="nav"><button class="btn" id="back2" type="button">Back to my answers</button><button class="btn" id="restart" type="button">Restart demo</button></div></div>`;return}
+  $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${returnToReview&&reviewNote?`<div class="note" role="status" style="margin-bottom:14px"><b>Reminder</b>${esc(reviewNote)}</div>`:""}${VIEWS[step]()}</section>
    <div class="nav"><button class="btn" id="back" type="button">Back</button>${step===STEPS.length-1?`<button class="btn primary" id="next" type="button">Finish demo</button>`:`<button class="btn primary" id="next" type="button">${returnToReview?"Return to reminders":"Continue"}</button>`}</div>`;
+  $("#sr").textContent=`Step ${step+1} of ${STEPS.length}: ${STEPS[step]}`;
 }
+function focusHeading(){const h=$("#app h2")||$("#app h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 
 document.addEventListener("click",e=>{
   const id=e.target.id;
   const reviewTarget=e.target.dataset.reviewTarget;
   if(reviewTarget){
     returnToReview=true;
+    reviewNote=[...e.target.closest(".note").childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim();
     const [fieldStep,selector]=REVIEW_FIELDS[reviewTarget]||[INCIDENT_STEP,"#"+reviewTarget];
     step=fieldStep;
     render();
@@ -509,15 +523,16 @@ document.addEventListener("click",e=>{
   }
   else if(id==="go"||id==="next"){
     step=returnToReview?REVIEW_STEP:step+1;
-    returnToReview=false;
+    returnToReview=false;reviewNote="";
     render();
-    scrollTo(0,0);
+    scrollTo(0,0);focusHeading();
   }
-  else if(id==="back"){returnToReview=false;step--;render();scrollTo(0,0)}
+  else if(id==="back"){returnToReview=false;reviewNote="";step--;render();scrollTo(0,0);focusHeading()}
+  else if(id==="back2"){step=STEPS.length-1;render();scrollTo(0,0);focusHeading()}
   else if(id==="dl"){downloadPdf()}
-  else if(id==="restart"){s=example();step=-1;returnToReview=false;incNotes=false;render()}
-  else if(id==="add"){s.incidents.push({date:"",place:"",what:"",who:""});render()}
-  else if(e.target.dataset.rm!==undefined){s.incidents.splice(+e.target.dataset.rm,1);render()}
+  else if(id==="restart"){if(!confirm("Start over? Your answers will be cleared."))return;s=example();step=-1;returnToReview=false;reviewNote="";incNotes=false;render();focusHeading()}
+  else if(id==="add"){s.incidents.push({date:"",place:"",what:"",who:""});render();$("#d"+(s.incidents.length-1))?.focus()}
+  else if(e.target.dataset.rm!==undefined){const k=+e.target.dataset.rm,i=s.incidents[k];if((i.what||i.place||i.who)&&!confirm("Remove incident #"+(k+1)+"? What you typed in it will be deleted."))return;s.incidents.splice(k,1);render();$("#add")?.focus()}
   else if(id==="exit"){location.replace("https://www.weather.gov/")}
 });
 document.addEventListener("change",e=>{
@@ -535,7 +550,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&e.repeat===false){if(window._esc&&Date.now()-window._esc<600)location.replace("https://www.weather.gov/");window._esc=Date.now()}});
 render();
 /* Overview popup */
-const ov={i:0,timer:null,type:null,scenes:[...document.querySelectorAll("#ov .scene")],reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,opener:null};
+const ov={i:0,timer:null,type:null,paused:false,scenes:[...document.querySelectorAll("#ov .scene")],reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,opener:null};
 const TYPED="He waited by my car after my shift and followed me home. Call me at 317-555-0142 if needed.";
 function ovGo(i){
   clearTimeout(ov.timer);clearInterval(ov.type);
@@ -546,13 +561,14 @@ function ovGo(i){
   $("#ov-next").textContent=ov.i===ov.scenes.length-1?"Start over":"Next";
   if(ov.i===0){const el=$("#typed");let k=0;el.textContent=ov.reduce?TYPED:"";
     if(!ov.reduce)ov.type=setInterval(()=>{el.textContent=TYPED.slice(0,++k);if(k>=TYPED.length)clearInterval(ov.type)},35)}
-  if(!ov.reduce&&ov.i<ov.scenes.length-1)ov.timer=setTimeout(()=>ovGo(ov.i+1),ov.i===0?5200:4800);
+  if(!ov.reduce&&!ov.paused&&ov.i<ov.scenes.length-1)ov.timer=setTimeout(()=>ovGo(ov.i+1),ov.i===0?8000:7000);
 }
 function ovOpen(from){ov.opener=from||null;$("#ov").hidden=false;ovGo(0);$("#ov-skip").focus()}
 function ovClose(){clearTimeout(ov.timer);clearInterval(ov.type);$("#ov").hidden=true;($("#go")||ov.opener||document.body).focus?.()}
 $("#ov-next").onclick=()=>ovGo(ov.i+1);
 $("#ov-replay").onclick=()=>ovGo(0);
-$("#ov-skip").onclick=ovClose;
+$("#ov-skip").onclick=()=>{ovClose();if(step<0)$("#go")?.click()};
+$("#ov-pause").onclick=e=>{ov.paused=!ov.paused;e.target.textContent=ov.paused?"Play":"Pause";e.target.setAttribute("aria-pressed",ov.paused);if(ov.paused){clearTimeout(ov.timer)}else ovGo(ov.i)};
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")ovClose()});
 $("#ov").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.stopPropagation();ovClose();return}
