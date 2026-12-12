@@ -161,7 +161,7 @@ function notes(){
     if(GENERAL_DESCRIPTIONS.has(general))
       out.push(["info",`Incident ${n+1} describes the event in very general terms. If you can, say what you recall happening in your own words.`,"w"+n]);
     if(i.date && i.place.trim()){
-      const key=JSON.stringify([i.date,i.place.trim().toLowerCase().replace(/\s+/g," "),normalized]);
+      const key=JSON.stringify([i.date,i.place.trim().toLowerCase().replace(/\s+/g," "),normalized.replace(/[.!?]+$/,"")]);
       if(incidentRows.has(key))
         out.push(["info",`Incidents ${incidentRows.get(key)+1} and ${n+1} list the same date, place and description. Check whether they are separate events.`,"w"+n]);
       else incidentRows.set(key,n);
@@ -266,9 +266,9 @@ function buildPdf(withNotes){
   para("Signature lines are left blank on purpose. Sign only on the official form.",{st:"italic",sz:10});
 
   if(withNotes){doc.addPage();y=TOP;
-    para("Notes from \"Check before you sign\"",{st:"bold",sz:14,gap:2});
+    para("Notes from \"Before you sign\"",{st:"bold",sz:14,gap:2});
     para("Not part of the court form. These are suggestions, not requirements. You can file either way. This is not legal advice.",{st:"italic",sz:10,gap:8});
-const c=notes();if(!c.length)para(NO_REMINDERS);
+    const c=notes();if(!c.length)para(NO_REMINDERS);
     c.forEach(([k,t])=>{para((k==="warn"?"PRIVACY: ":"YOU MAY WANT TO CHECK: ")+t,{gap:7})});
   }
 
