@@ -26,4 +26,4 @@ Field wording and notes now follow the court's own Petition for an Order for Pro
 | Feedback | Change |
 |---|---|
 | Too much text on the screens | Cut the copy on both pages: shorter warning bar, hints, notes, safety-question intro, download box, start screen and footer. Every safety warning (prototype, Quick Exit, 911 and hotline, PO-0104 privacy note) is still there. |
-| Two panels on one screen; use one | The petitioner preview is now three screens with one panel each: Your petition → Safety questions → Before you sign, with Back/Next. Each note has a "Fix this" link that jumps back to the field. The walkthrough (`filing.html`) already showed one panel per step. |
+| Two panels on one screen; use one | The petitioner preview is now three screens with one panel each: Your petition → Safety questions → Before you sign, with Back/Next. Each note has a "Fix this" link that jumps back to the field. The walkthrough (`index.html`) already showed one panel per step. |

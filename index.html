@@ -1,13 +1,566 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="refresh" content="0; url=filing.html">
-  <title>Petition Review</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DEMO ONLY · Petition Review · CS4535 Team 4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap">
+<!-- Makes the practice-copy PDF in the browser. Nothing is uploaded anywhere. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+.dl{border:1px solid var(--info-line);background:var(--info-soft);border-radius:2px;padding:16px;margin-top:16px}
+.dl h3{margin:0 0 4px;font-family:var(--f-display);font-size:1.1rem}
+.dl label{display:flex;gap:8px;align-items:center;margin:10px 0}
+.dl p{margin:0 0 6px}
+/* Portal-inspired form conventions with Team 4 branding and a persistent demo notice. */
+:root{
+  --bg:#fff; --surface:#fff; --sunk:#f4f5f5; --line:#d0d5d7; --control-line:#a3adb2;
+  --fg:#292f32; --muted:#515d63; --accent:#17566b; --accent-ink:#fff; --accent-soft:#e7f0f3;
+  --warn:#704b0b; --warn-soft:#fff6e3; --info:#205268; --info-soft:#e3f1f7; --info-line:#bed8e3;
+  --ok:#265a3a; --ok-soft:#e8f3ed;
+  --demo:#97152b; --demo-ink:#fff; --demo-soft:#faeaed;
+  --f-display:"Bitter", Georgia, serif; --f-body:"Open Sans", system-ui, "Segoe UI", sans-serif;
+  --content-width:68rem;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55}
+a{color:var(--accent)}
+.demobar{position:sticky;top:0;z-index:10;background:var(--demo);color:var(--demo-ink);padding:10px 16px;font-size:.9rem}
+.demobar a{color:#fff}
+.demobar .row,.masthead .row{max-width:var(--content-width);margin:0 auto;display:flex;gap:8px 16px;align-items:center;justify-content:space-between}
+.demobar .row{flex-wrap:wrap}
+.exit{font:inherit;font-weight:700;background:#fff;color:var(--demo);border:1px solid #fff;border-radius:2px;padding:7px 12px;cursor:pointer}
+.masthead{background:var(--accent);color:var(--accent-ink);border-bottom:4px solid var(--accent-soft);padding:13px 16px}
+.masthead strong{font-family:var(--f-display);font-size:1.2rem;font-weight:600}
+.masthead span{font-size:.85rem}
+.wrap{max-width:var(--content-width);margin:0 auto;padding:24px 16px 56px}
+h1{font-family:var(--f-display);font-size:clamp(1.55rem,4vw,2rem);line-height:1.2;margin:0 0 16px}
+h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:2px;padding:clamp(14px,3vw,24px)}
+.stepdemo{border-left:3px solid var(--demo);background:var(--demo-soft);color:var(--demo);font-weight:700;padding:8px 12px;margin:0 0 16px;font-size:.9rem}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 18px;padding:0}
+.steps li{padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:var(--sunk);color:var(--muted);font-weight:600;font-size:.82rem}
+.steps li.done{background:var(--surface);color:var(--accent)}
+.steps li.here{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.lbl{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.qn{font-size:.75rem;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;width:100%;color:var(--fg);background:var(--bg);border:1px solid var(--control-line);border-radius:2px;padding:8px 10px}
+textarea{min-height:72px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);cursor:pointer}
+.opt input{margin-top:5px;width:18px;height:18px;flex-shrink:0}
+.group{display:flex;flex-direction:column;gap:6px}
+.incident{border:1px solid var(--line);border-radius:2px;padding:14px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;background:var(--sunk)}
+.incident .full{grid-column:1/-1}
+@media (max-width:560px){.incident{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--info);background:var(--info-soft);padding:12px 14px;border-radius:0 2px 2px 0;font-size:.95rem}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.note.ok{border-color:var(--ok);background:var(--ok-soft)}
+.note b{display:block;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.note a{color:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:20px}
+.btn{font:inherit;font-weight:600;border-radius:2px;padding:8px 14px;cursor:pointer;border:1px solid var(--control-line);background:var(--surface);color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.link{border:0;background:none;color:var(--accent);padding:4px 0}
+.gate{border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--surface);border-radius:2px;padding:clamp(14px,3vw,26px)}
+.gate ul{padding-left:20px}
+.ours-tag{display:inline-block;font-family:var(--f-body);font-size:.78rem;font-weight:700;background:var(--info-soft);color:var(--info);border:1px solid var(--info-line);border-radius:2px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+footer{margin-top:28px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+:is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.demobar :is(a,button):focus-visible{outline-color:#fff}
+
+/* Product overview popup: opens on load, auto-advances unless reduced motion, can be skipped or replayed. */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,30,40,.72);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.ovbox{background:var(--surface);color:var(--fg);width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:2px;border-top:4px solid var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ovtag{margin:0;padding:8px 22px;background:var(--demo-soft);color:var(--demo);font-size:.8rem;font-weight:700}
+.ovhead{padding:14px 22px 0}.ovhead h2{margin:0;font-size:1.25rem}
+.stage{margin:14px 22px;border:1px solid var(--line);background:var(--sunk);min-height:250px;padding:16px;position:relative;overflow:hidden}
+.scene{display:none;animation:rise .4s ease both}.scene.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mfield{border:1px solid var(--control-line);background:var(--surface);padding:8px 10px;margin:0 0 10px;font-size:.95rem;min-height:38px}
+.mlabel{font-weight:600;font-size:.82rem;margin:0 0 4px}
+.caret::after{content:"▏";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.mnote{margin:0 0 10px;animation:rise .4s ease both}
+.mnote:nth-child(2){animation-delay:.6s}.mnote:nth-child(3){animation-delay:1.2s}.mnote:nth-child(4){animation-delay:1.8s}
+.mbtn{display:inline-block;font-weight:600;color:var(--accent);text-decoration:underline;margin-left:6px}
+.mbtn.press{animation:press .6s 1.4s both}
+@keyframes press{50%{transform:scale(1.15);background:var(--info-soft)}}
+.mpdf{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
+.mpage{background:#fff;border:1px solid var(--control-line);aspect-ratio:8.5/11;padding:8px;font-size:.5rem;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mpage i{display:block;height:4px;background:var(--line);margin:4px 0}
+.mpage i.f{background:var(--accent);width:70%;animation:rise .5s .6s both}
+.ovcap{margin:0 22px;font-weight:600;min-height:3.2em}
+.ovfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 22px 20px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
+.masthead .row a{color:var(--accent-ink);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.scene,.mnote,.mpage i.f,.mbtn.press{animation:none!important}.caret::after{animation:none}}
+</style>
 </head>
 <body>
-  <p><a href="filing.html">Open Petition Review</a></p>
+
+<div class="demobar" role="alert">
+  <div class="row">
+    <span><strong>DEMO ONLY</strong> — Northeastern class project. This is not a court website. Nothing is sent. <a href="https://www.in.gov/courts/selfservice/protection-orders/" rel="noopener">Real protection order help</a> · Hotline 1-800-332-7385</span>
+    <button class="exit" id="exit" type="button">Quick exit</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="row"><strong>Petition Review</strong><span>CS4535 Team 4 · <button class="btn link" id="watch" type="button" style="color:#fff;text-decoration:underline">Watch the 30-second overview</button></span></div>
+</header>
+<main class="wrap">
+  <div id="app"></div>
+  <footer>
+    DEMO ONLY. Follows the questions on Indiana's <a href="https://www.in.gov/courts/iocs/publications/po-forms/">PO-0100 (rev. 07/2026)</a>, some shortened. Not legal advice, not affiliated with the courts.
+    <span class="ours-tag">Our tool</span> marks the pre-signing check.
+  </footer>
+</main>
+
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
+  <div class="ovbox">
+    <p class="ovtag" role="note">DEMO ONLY · class prototype, not a court website · fictional example data</p>
+    <div class="ovhead"><h2 id="ov-title">See how it works in 30 seconds</h2></div>
+    <div class="stage" aria-live="polite">
+      <div class="scene" data-cap="1. Answer the petition questions as usual. Example data is filled in.">
+        <div class="mlabel">Place</div><div class="mfield">Outside my job</div>
+        <div class="mlabel">What happened</div><div class="mfield caret" id="typed" style="min-height:92px"></div>
+      </div>
+      <div class="scene" data-cap="2. Before signing, optional reminders appear. They use fixed rules, not AI.">
+        <div class="note mnote"><b>You may want to check</b>Incident 1 has no date. Approximate is fine.</div>
+        <div class="note warn mnote"><b>Privacy</b>Incident 1 may contain a phone number. See PO-0104 for confidential information.</div>
+        <div class="note mnote"><b>You may want to check</b>Stalking means repeated conduct. If it happened more than once, add each incident.</div>
+        <div class="note mnote"><b>You may want to check</b>Incident 2 describes the event in very general terms.</div>
+      </div>
+      <div class="scene" data-cap="3. Select Review answer to jump to the field, fix it, and come right back. Nothing blocks you.">
+        <div class="note warn mnote"><b>Privacy</b>Incident 1 may contain a phone number. <span class="mbtn press">Review answer</span></div>
+        <div class="mlabel">What happened</div><div class="mfield">He waited by my car after my shift and followed me home.</div>
+        <div class="note ok mnote" style="animation-delay:2s">Reminder cleared when you return.</div>
+      </div>
+      <div class="scene" data-cap="4. Download the court's own PO-0100 with your answers, built in your browser. Nothing is uploaded.">
+        <div class="mpdf"><div class="mpage"><b>PO-0100</b><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i></div>
+        <div><div class="note mnote"><b>Practice PDF</b>Your answers are drawn onto the form. Names, address and signature stay blank. Optional review notes go on a separate last page.</div></div></div>
+      </div>
+    </div>
+    <p class="ovcap" id="ov-cap"></p>
+    <div class="ovfoot">
+      <div class="dots" id="ov-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="ov-replay" type="button">Replay</button>
+        <button class="btn" id="ov-next" type="button">Next</button>
+        <button class="btn primary" id="ov-skip" type="button">Try the sample petition</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS=["Type of order","Relationship","Respondent and cases","What happened","What you are asking for","Before you sign","Practice PDF"];
+const INCIDENT_STEP=3;
+const REVIEW_STEP=5;
+const REVIEW_FIELDS={
+  grounds:[0,'[data-arr="grounds"]'],
+  relationship:[1,'[name="rel"]'],
+  county:[2,'[name="county"]'],
+  cases:[2,"#cases"],
+  acts:[INCIDENT_STEP,'[data-arr="acts"]']
+};
+const NARRATIVE_REVIEW_WORDS=1500;
+const GENERAL_DESCRIPTIONS=new Set([
+  "harassed me","threatened me","stalked me","abused me","hurt me"
+]);
+const GROUNDS=[["dv","I am or have been a victim of domestic or family violence"],["sa","I am or have been a victim of a sex offense"],["stalking","I am or have been a victim of stalking"],["harass","I am or have been a victim of repeated acts of harassment"]];
+const NO_REMINDERS="No reminders from these checks. Review your answers before continuing.";
+const RELS=["The Respondent is my spouse","The Respondent used to be my spouse","We lived together in an intimate relationship","We have a child in common","We are dating, or have dated","We are, or have been, in a sexual relationship","We are related by blood or adoption","We are, or used to be, related by marriage","The Respondent is, or was, my guardian","The Respondent is, or was, my ward","The Respondent is, or was, my custodian","The Respondent is, or was, my foster parent","None of these (not a family or household member)"];
+const ACTS=["Attempted to cause physical harm to me","Threatened to cause physical harm to me","Caused physical harm to me","Placed me in fear of physical harm","Caused me to engage in sexual activity by force, threat or duress","Committed stalking against me","Committed a sex offense against me","Committed animal cruelty to threaten or intimidate a family or household member","Committed repeated acts of harassment against me"];
+const RELIEF=[["nocontact","Prohibit the Respondent from contacting or communicating with me"],["noviolence","Prohibit the Respondent from committing or threatening violence, stalking or sex offenses against me"],["stayaway","Order the Respondent to stay away from my residence, school, work or other place"],["tracking","Prohibit the Respondent from using a tracking device to find me"],["evict","Evict the Respondent from my residence"],["animals","Protect animals in my household"],["parenting","Arrangements for parenting time with our minor child(ren) (hearing required)"],["attorney","Order the Respondent to pay my attorney fees (hearing required)"],["rent","Order the Respondent to pay rent for my residence (hearing required)"],["childsupport","Order the Respondent to pay child support (hearing required)"],["spousal","Order the Respondent to pay support or maintenance for me (hearing required)"],["firearm","Prohibit the Respondent from using or possessing a firearm, ammunition or deadly weapon"]];
+const PII=/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b)|(\(\d{3}\)\s*\d{3}[-.\s]?\d{4}\b)|(\b\d{3}-\d{2}-\d{4}\b)|(\b\d{2,5}\s+\w+(?:\s\w+)?\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Ct|Court)\b)|(\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b)/i;
+
+// Example data only. Fictional people and places.
+const example=()=>({grounds:["stalking"],rel:"None of these (not a family or household member)",age:"34",cases:"",county:"incident",
+  acts:["Placed me in fear of physical harm","Committed stalking against me"],
+  incidents:[{date:"",place:"Outside my job",what:"He waited by my car after my shift and followed me home. Call me at 317-555-0142 if needed.",who:"Me"}],
+  relief:["nocontact","stayaway"]});
+let s=example(), step=-1;
+let returnToReview=false;
+
+const $=q=>document.querySelector(q);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const demoLine=()=>`<div class="stepdemo">DEMO ONLY · Example data only. Nothing is sent.</div>`;
+const stepBar=()=>`<ol class="steps" aria-label="Steps">${STEPS.map((t,i)=>`<li class="${i<step?"done":i===step?"here":""}" ${i===step?'aria-current="step"':""}>${i+1}. ${t}</li>`).join("")}</ol>`;
+const checks=(name,list,sel,val=x=>x,lab=x=>x)=>`<div class="group">${list.map(o=>`<label class="opt"><input type="checkbox" data-arr="${name}" value="${esc(val(o))}" ${sel.includes(val(o))?"checked":""}><span>${esc(lab(o))}</span></label>`).join("")}</div>`;
+
+function notes(){
+  const out=[], filled=s.incidents.filter(i=>i.what.trim());
+  if(!s.grounds.length) out.push(["info","No reason for requesting protection is selected in Question 1.","grounds"]);
+  if(!s.rel) out.push(["info","The relationship question (Question 2) is unanswered.","relationship"]);
+  if(PII.test(s.cases)) out.push(["warn","Question 4 may contain personal contact information or an identifier. Check what belongs in this public field.","cases"]);
+  if(!s.county) out.push(["info","Question 5 does not say why you are filing in this county.","county"]);
+  if(!s.acts.length) out.push(["info","Question 7 has nothing checked.","acts"]);
+  if(!s.incidents.length) out.push(["info","No incidents are listed in Question 8.","add"]);
+  if(s.grounds.includes("stalking")&&filled.length<2) out.push(["info",`Stalking means repeated conduct (IC 35-45-10-1). If it happened more than once, add each incident in Question 8.`,"add"]);
+  if(s.grounds.length===1&&s.grounds[0]==="harass") out.push(["info",`Harassment alone needs a hearing first, within 30 days.`]);
+  const incidentRows=new Map();
+  let narrativeWords=0;
+  let longest={index:0,words:0};
+  s.incidents.forEach((i,n)=>{
+    const fields=[["d"+n,"date",i.date],["p"+n,"place",i.place],["w"+n,"what happened",i.what],["x"+n,"who was there",i.who]];
+    const missing=fields.filter(([, ,value])=>!value.trim());
+    if(missing.length) out.push(["info",`Incident ${n+1} has no ${missing.map(([,label])=>label).join(", ")}. Approximate is fine.`,missing[0][0]]);
+    const confidential=fields.slice(1).find(([, ,value])=>PII.test(value));
+    if(confidential) out.push(["warn",`Incident ${n+1} may contain personal contact information or an identifier. Check what belongs in the public petition. See PO-0104 for confidential information.`,confidential[0]]);
+    const description=i.what.trim();
+    if(!description) return;
+    const words=description.split(/\s+/u).length;
+    narrativeWords+=words;
+    if(words>longest.words) longest={index:n,words};
+    const normalized=description.toLowerCase().replace(/\s+/g," ");
+    const general=normalized.replace(/^(?:he|she|they|the respondent)\s+/,"").replace(/[.!?]+$/,"");
+    if(GENERAL_DESCRIPTIONS.has(general))
+      out.push(["info",`Incident ${n+1} describes the event in very general terms. If you can, say what you recall happening in your own words.`,"w"+n]);
+    if(i.date && i.place.trim()){
+      const key=JSON.stringify([i.date,i.place.trim().toLowerCase().replace(/\s+/g," "),normalized.replace(/[.!?]+$/,"")]);
+      if(incidentRows.has(key))
+        out.push(["info",`Incidents ${incidentRows.get(key)+1} and ${n+1} list the same date, place and description. Check whether they are separate events.`,"w"+n]);
+      else incidentRows.set(key,n);
+    }
+  });
+  if(narrativeWords>NARRATIVE_REVIEW_WORDS){
+    out.push(["info",`Length review: your incident descriptions total about ${narrativeWords.toLocaleString("en-US")} words. This demo prompts a review above ${NARRATIVE_REVIEW_WORDS.toLocaleString("en-US")} words. It is not a court limit. Keep important details and check whether each incident is easy to find.`,"w"+longest.index]);
+  }
+  return out;
+}
+
+const VIEWS=[
+ ()=>`<h2>What kind of protection are you asking for?</h2><p class="sub"><span class="qn">PO-0100 · Question 1</span> Check those that apply.</p>${checks("grounds",GROUNDS,s.grounds,g=>g[0],g=>g[1])}`,
+ ()=>`<h2>How do you know the Respondent?</h2><p class="sub"><span class="qn">PO-0100 · Question 2</span> Pick the one that fits best.</p><div class="group">${RELS.map(r=>`<label class="opt"><input type="radio" name="rel" value="${esc(r)}" ${s.rel===r?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`,
+ ()=>`<div class="stack"><div><label class="lbl" for="age"><span class="qn">Question 3</span> How old is the Respondent?</label><input type="number" id="age" data-f="age" value="${esc(s.age)}" min="0"></div>
+  <div><label class="lbl" for="cases"><span class="qn">Question 4</span> Other cases involving you, the Respondent or your child<span class="hint">Divorce, paternity, criminal or other protection orders.</span></label><textarea id="cases" data-f="cases">${esc(s.cases)}</textarea></div>
+  <div><span class="lbl"><span class="qn">Question 5</span> Why are you filing in this county?</span><div class="group">${[["respondent","The Respondent lives in this county"],["incident","The incident(s) happened in this county"],["me","I live in this county"]].map(([v,t])=>`<label class="opt"><input type="radio" name="county" value="${v}" ${s.county===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
+  <div class="note"><b>Question 6 skipped</b>It asks for an address, so the demo leaves it out.</div></div>`,
+ ()=>`<div class="stack"><div><span class="lbl"><span class="qn">Question 7</span> What did the Respondent do? <span class="hint">Check those that apply.</span></span>${checks("acts",ACTS,s.acts)}</div>
+  <div><span class="lbl"><span class="qn">Question 8</span> Describe each incident<span class="hint">Date, place, what happened, and who was there.</span></span>
+  <div class="stack">${s.incidents.map((i,n)=>`<div class="incident"><div><label class="lbl" for="d${n}">Date of incident #${n+1}<span class="hint">Approximate is fine.</span></label><input type="date" id="d${n}" data-i="${n}" data-k="date" value="${esc(i.date)}"></div>
+   <div><label class="lbl" for="p${n}">Place<span class="hint">General is fine, like "outside my work."</span></label><input type="text" id="p${n}" data-i="${n}" data-k="place" value="${esc(i.place)}"></div>
+   <div class="full"><label class="lbl" for="w${n}">What happened</label><textarea id="w${n}" data-i="${n}" data-k="what">${esc(i.what)}</textarea></div>
+   <div class="full"><label class="lbl" for="x${n}">Who was there</label><input type="text" id="x${n}" data-i="${n}" data-k="who" value="${esc(i.who)}"></div>
+   ${s.incidents.length>1?`<div class="full"><button class="btn link" data-rm="${n}" type="button">Remove incident #${n+1}</button></div>`:""}</div>`).join("")}</div>
+  <button class="btn link" id="add" type="button">+ Add another incident</button></div></div>`,
+ ()=>`<h2>What are you asking the court to order?</h2><p class="sub"><span class="qn">PO-0100 · Question 9</span> Check all that apply. Some need a hearing first.</p>${checks("relief",RELIEF,s.relief,r=>r[0],r=>r[1])}`,
+ ()=>{const c=notes();return `<h2>Before you sign <span class="ours-tag">Our tool</span></h2><p class="sub">Review any reminders you find useful. You can continue without making changes.</p>
+  <p class="note">The flagger uses fixed rules and does not use AI.</p>
+  <div class="legend"><span><i style="background:var(--info)"></i>Review a detail</span><span><i style="background:var(--warn)"></i>Privacy</span></div>
+  <div class="stack" style="margin-top:12px">${c.length?c.map(([k,t,target])=>`<div class="note ${k}"><b>${k==="warn"?"Privacy":"You may want to check"}</b>${t}${target?` <button class="btn link" type="button" data-review-target="${target}">Review answer</button>`:""}</div>`).join(""):`<div class="note ok">${NO_REMINDERS}</div>`}</div>`},
+ ()=>`<h2>Download your practice petition</h2>${dlBox()}`
+];
+
+/* ---------- Practice-copy PDF (built in the browser; follows PO-0100 question order) ---------- */
+const RELS_FORM=["the Respondent is my spouse;","the Respondent used to be my spouse;","the Respondent and I resided together in an intimate relationship;","the Respondent and I have a child in common;","the Respondent and I are dating, or have dated, each other;","the Respondent and I are, or have been, engaged in a sexual relationship;","the Respondent and I are related by blood or adoption;","the Respondent and I are, or used to be, related by marriage;","the Respondent is, or used to be, my guardian;","the Respondent is, or used to be, my ward;","the Respondent is, or used to be, my custodian;","the Respondent is, or used to be, my foster parent;","the Respondent is not a family or household member (see lines b, c and d below)."];
+const pdfClean=t=>String(t??"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[^\x09\x0A\x20-\x7E\xA0-\xFF]/g,"?");
+const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${m[2]}/${m[3]}/${m[1]}`:""};
+let incNotes=false;
+
+function buildPdf(withNotes){
+  const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"});
+  const W=612,H=792,M=56,CW=W-2*M,TOP=72,BOT=H-56; let y=TOP;
+  const font=(st="normal",sz=11)=>{doc.setFont("times",st);doc.setFontSize(sz)};
+  const lh=sz=>sz*1.32;
+  const need=h=>{if(y+h>BOT){doc.addPage();y=TOP}};
+  const para=(t,o={})=>{const {x=M,w=CW,st="normal",sz=11,gap=5,align="left"}=o;font(st,sz);
+    doc.splitTextToSize(pdfClean(t),w).forEach(l=>{need(lh(sz));align==="center"?doc.text(l,W/2,y+sz,{align:"center"}):doc.text(l,x,y+sz);y+=lh(sz)});y+=gap};
+  const box=(on,x,yy)=>{doc.setDrawColor(0);doc.setLineWidth(.8);doc.rect(x,yy+1,10,10);if(on){doc.setLineWidth(1.5);doc.line(x+2,yy+3,x+8,yy+9);doc.line(x+8,yy+3,x+2,yy+9)}};
+  const opt=(on,t,ind=18)=>{const sz=11,x=M+ind+18,w=CW-ind-18;font("normal",sz);const ls=doc.splitTextToSize(pdfClean(t),w);need(lh(sz)*ls.length);box(on,M+ind,y);ls.forEach(l=>{doc.text(l,x,y+sz);y+=lh(sz)});y+=3};
+  const q=t=>{y+=6;para(t,{st:"bold",gap:4})};
+  const line=v=>v&&String(v).trim()?pdfClean(v):"______________________";
+
+  // Caption (names and case number are left blank on purpose: this tool never collects them)
+  para("STATE OF INDIANA",{gap:0});para("COUNTY OF ______________________",{gap:6});
+  para("IN THE ______________________ COURT        CASE NO. ______________________",{gap:6});
+  para("______________________________, Petitioner (Your Name)",{gap:2});para("vs.",{gap:2});
+  para("______________________________, Respondent (Person to be Restrained)",{gap:12});
+  para("PETITION FOR AN ORDER FOR PROTECTION AND REQUEST FOR A HEARING",{st:"bold",sz:13,align:"center",gap:0});
+  para("Filed by Person Seeking Protection",{st:"bold",sz:11,align:"center",gap:8});
+  para("IMPORTANT: This is a public document and a copy of it will be placed in the Court's file. A copy may also be sent to the Respondent.",{st:"italic",gap:6});
+  para("(Check those which apply)",{gap:2});
+
+  q("1. I am filing this Petition for myself:");
+  GROUNDS.forEach(([k,t],i)=>opt(s.grounds.includes(k),`${"abcd"[i]}. ${t};`));
+
+  q("2. The Respondent's relationship to me is:");
+  para("a. The Respondent is my family or household member (check only the line which best applies):",{x:M+18,w:CW-18,gap:3});
+  RELS.forEach((r,i)=>opt(s.rel===r,RELS_FORM[i],36));
+  const none=s.rel===RELS[RELS.length-1];
+  para("If the Respondent is not a family or household member, but has committed stalking, a sex offense, or repeated acts of harassment:",{x:M+18,w:CW-18,gap:3});
+  opt(none&&s.grounds.includes("stalking"),"b. the Respondent has committed stalking against me.",36);
+  opt(none&&s.grounds.includes("sa"),"c. the Respondent has committed a sex offense against me.",36);
+  opt(none&&s.grounds.includes("harass"),"d. the Respondent has committed repeated acts of harassment against me.",36);
+
+  q("3. How old is the Respondent?");para(`${s.age&&String(s.age).trim()?pdfClean(s.age):"________"} years old.`);
+  q("4. Other cases involving the Respondent, yourself, or a child you have with the Respondent (divorce, protection orders, paternity, guardianship, criminal, juvenile, civil, military protection orders):");
+  para(s.cases&&s.cases.trim()?s.cases:"None listed.",{x:M+18,w:CW-18});
+  q("5. This case is filed in this county because:");
+  [["respondent","a. the Respondent lives in this county."],["incident","b. the incident(s) of domestic or family violence, stalking, sex offense, or harassment happened in this county."],["me","c. I live in this county."]].forEach(([v,t])=>opt(s.county===v,t));
+  q("6. Public mailing address (if you are not represented by an attorney):");
+  para("____________________________________________________________",{x:M+18,gap:2});
+  para("Left blank on purpose: this practice tool never asks for an address. This address is public. Your confidential address goes on the Confidential Form, PO-0104.",{x:M+18,w:CW-18,st:"italic",sz:10});
+
+  q("7. The Respondent has committed the following act(s) of domestic or family violence, stalking, sex offense, or harassment (check those which apply):");
+  ACTS.forEach(a=>opt(s.acts.includes(a),`the Respondent ${a[0].toLowerCase()+a.slice(1)};`));
+
+  q("8. Describe what happened in each of the above incidents, including the date(s), place(s) and witnesses to each incident:");
+  s.incidents.forEach((i,n)=>{need(90);
+    para(`Date of Incident #${n+1}: ${fmtDate(i.date)||"______________"}`,{x:M+18,st:"bold",gap:1});
+    para(`Place of Incident: ${line(i.place)}`,{x:M+18,w:CW-18,gap:1});
+    para("Description of Incident:",{x:M+18,gap:1});para(i.what&&i.what.trim()?i.what:"______________________________________________",{x:M+36,w:CW-36,gap:3});
+    para("People who were present during the incident (include your own name if you were present):",{x:M+18,w:CW-18,gap:1});para(line(i.who),{x:M+36,w:CW-36,gap:8});
+  });
+
+  q("9. I am asking the Court to order the following relief (check all which apply):");
+  para("Wording shortened. Some items need a hearing first.",{x:M+18,st:"italic",sz:10,gap:3});
+  RELIEF.forEach(([k,t])=>opt(s.relief.includes(k),t+";"));
+
+  y+=14;need(90);
+  para("Petitioner's signature: ______________________________        Date: ______________",{gap:3});
+  para("Signature lines are left blank on purpose. Sign only on the official form.",{st:"italic",sz:10});
+
+  if(withNotes){doc.addPage();y=TOP;
+    para("Notes from \"Before you sign\"",{st:"bold",sz:14,gap:2});
+    para("Not part of the court form. These are suggestions, not requirements. You can file either way. This is not legal advice.",{st:"italic",sz:10,gap:8});
+    const c=notes();if(!c.length)para(NO_REMINDERS);
+    c.forEach(([k,t])=>{para((k==="warn"?"PRIVACY: ":"YOU MAY WANT TO CHECK: ")+t,{gap:7})});
+  }
+
+  // Every page: warning band, footer, faint diagonal watermark
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);
+    doc.setFillColor(163,18,42);doc.rect(0,0,W,34,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(9.5);
+    doc.text("PRACTICE COPY  -  NOT AN OFFICIAL COURT FORM  -  NOT FOR FILING  -  CS4535 TEAM 4 CLASS PROTOTYPE",W/2,21,{align:"center"});
+    doc.setTextColor(90,90,90);doc.setFont("helvetica","normal");doc.setFontSize(8);
+    doc.text("Follows the question order of Indiana PO-0100 (rev. 07/2026), with some wording shortened.",W/2,H-40,{align:"center"});
+    doc.text("To file, use the official form or Indiana's protection order e-filing service.",W/2,H-30,{align:"center"});
+    doc.text(`Page ${p} of ${n}`,W/2,H-18,{align:"center"});
+    doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:.09}));doc.setTextColor(163,18,42);doc.setFont("helvetica","bold");doc.setFontSize(78);
+    doc.text("PRACTICE COPY",W/2,H/2+20,{align:"center",angle:40});doc.restoreGraphicsState();
+  }
+  doc.setProperties({title:"Practice copy: Petition for an Order for Protection (NOT an official court form)",subject:"Class prototype, not for filing",author:"CS4535 Team 4 prototype"});
+  return doc;
+}
+/* ---------- Fill the court's own PO-0100 (forms/PO-0100.pdf, rev. 07/2026) ----------
+   The court's PDF has no fillable fields, so we draw answers on top of it.
+   Positions are in PDF points measured from the top-left of the page, taken from that exact file:
+   [page index, x, y of the bottom of the text line]. A checkbox is a short run of underscores, so x is its center. */
+const POS={
+  ground:{dv:[0,135,381.2],sa:[0,135,395.0],stalking:[0,135,408.8],harass:[0,135,422.6]},
+  rel:[[0,171,505.4],[0,171,519.2],[0,171,533.0],[0,171,546.8],[0,171,560.6],[0,171,574.4],[0,171,602.0],[0,171,629.6],[0,171,657.2],[0,171,671.0],[0,171,684.8],[0,171,698.6]],
+  notFamily:{stalking:[1,171,280.0],sa:[1,171,293.8],harass:[1,171,307.6]},
+  age:[1,276,335.5],
+  cases:{rows:[445.9,459.7,473.5,487.3,501.1],page:1,x:129,w:392,box:[1,141,514.9]},
+  county:{respondent:[1,141,638.8],incident:[1,141,652.6],me:[1,141,680.2]},
+  acts:[[2,135,252.4],[2,135,266.2],[2,135,280.0],[2,135,293.8],[2,135,307.6],[2,135,335.2],[2,135,349.0],[2,135,362.8],[2,135,418.3]],
+  incidents:[
+    {date:[2,234,501.1],place:[2,222,514.9],placeW:296,desc:[[2,556.0],[2,569.8],[2,583.9]],who:[[2,622.5],[2,634.0]]},
+    {date:[2,234,662.0],place:[2,222,675.8],placeW:150,desc:[[2,700.7],[2,712.3],[2,723.8]],who:[[3,114.4],[3,128.2]]},
+    {date:[3,234,156.1],place:[3,222,169.9],placeW:150,desc:[[3,197.2],[3,211.0],[3,224.8]],who:[[3,266.2],[3,280.0]]}],
+  textX:129,textW:392,
+  box8a:[3,141,294.1],
+  relief:{noviolence:[3,135,415.8],tracking:[3,135,540.0],nocontact:[3,135,608.8],stayaway:[3,135,650.2],evict:[4,135,362.8],animals:[4,153,487.0],
+    parenting:[5,135,487.0],attorney:[5,135,528.4],rent:[5,135,542.2],childsupport:[5,135,569.8],spousal:[5,135,583.6],firearm:[6,135,155.8]},
+  pagesAttached:[6,276,583.9]
+};
+const BASE=4.2; // distance from a line's bottom edge up to its baseline (tuned by looking at the rendered PDF)
+
+async function buildOfficialPdf(withNotes){
+  const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
+  const res=await fetch("forms/PO-0100.pdf");
+  if(!res.ok)throw new Error("form not found");
+  const doc=await PDFDocument.load(await res.arrayBuffer());
+  const font=await doc.embedFont(StandardFonts.Helvetica), bold=await doc.embedFont(StandardFonts.HelveticaBold);
+  const pages=doc.getPages(), H=792, ink=rgb(.05,.12,.55);
+  const baseY=y1=>H-(y1-BASE);
+  const X=([pg,cx,y1])=>{const p=pages[pg],y=baseY(y1);p.drawLine({start:{x:cx-4.5,y:y+9},end:{x:cx+4.5,y:y+1},thickness:1.6,color:ink});p.drawLine({start:{x:cx-4.5,y:y+1},end:{x:cx+4.5,y:y+9},thickness:1.6,color:ink})};
+  const put=(pg,x,y1,t,w,size=10)=>{t=pdfClean(t);if(!t)return;let sz=size;while(sz>6.5&&font.widthOfTextAtSize(t,sz)>w)sz-=.5;pages[pg].drawText(t,{x,y:baseY(y1)+1.5,size:sz,font,color:ink})};
+  const wrap=(t,w,sz)=>{const out=[];String(pdfClean(t)).split(/\n/).forEach(par=>{let cur="";par.split(/\s+/).filter(Boolean).forEach(word=>{const nx=cur?cur+" "+word:word;if(font.widthOfTextAtSize(nx,sz)<=w)cur=nx;else{if(cur)out.push(cur);cur=word}});out.push(cur)});return out};
+  const att=[]; // attachment text blocks
+
+  // Q1 and Q2
+  s.grounds.forEach(g=>POS.ground[g]&&X(POS.ground[g]));
+  const ri=RELS.indexOf(s.rel);
+  if(ri>=0&&ri<POS.rel.length)X(POS.rel[ri]);
+  if(ri===RELS.length-1)s.grounds.forEach(g=>POS.notFamily[g]&&X(POS.notFamily[g]));
+  // Q3 and Q4
+  if(String(s.age||"").trim())put(...[POS.age[0],POS.age[1],POS.age[2]],String(s.age).trim(),44);
+  if(s.cases&&s.cases.trim()){
+    const lines=wrap(s.cases,POS.cases.w,9);
+    if(lines.length<=5)lines.forEach((l,i)=>put(POS.cases.page,POS.cases.x,POS.cases.rows[i],l,POS.cases.w,9));
+    else{lines.slice(0,4).forEach((l,i)=>put(POS.cases.page,POS.cases.x,POS.cases.rows[i],l,POS.cases.w,9));put(POS.cases.page,POS.cases.x,POS.cases.rows[4],"(continued on Attachment 4a)",POS.cases.w,9);X(POS.cases.box);att.push(["Attachment 4a: other cases (PO-0100, Question 4)",s.cases])}
+  }
+  // Q5, Q7
+  POS.county[s.county]&&X(POS.county[s.county]);
+  s.acts.forEach(a=>{const i=ACTS.indexOf(a);if(i>=0)X(POS.acts[i])});
+  // Q8: three incidents fit on the form; the rest go on Attachment 8a
+  let need8a=false;const extra=[];
+  s.incidents.forEach((inc,n)=>{
+    const full=`Incident #${n+1}\nDate: ${fmtDate(inc.date)||"(not given)"}\nPlace: ${inc.place||"(not given)"}\nWhat happened: ${inc.what||"(not given)"}\nPeople present: ${inc.who||"(not given)"}`;
+    if(n>=POS.incidents.length){need8a=true;extra.push(full);return}
+    const P=POS.incidents[n];
+    put(P.date[0],P.date[1],P.date[2],fmtDate(inc.date),78);
+    if(inc.place&&font.widthOfTextAtSize(pdfClean(inc.place),9)>P.placeW){put(P.place[0],P.place[1],P.place[2],"(see Attachment 8a)",P.placeW);need8a=true;extra.push(full)}
+    else put(P.place[0],P.place[1],P.place[2],inc.place,P.placeW);
+    const dl=wrap(inc.what||"",POS.textW,9.5),whoL=wrap(inc.who||"",POS.textW,9.5);
+    const over=dl.length>3||whoL.length>2;
+    if(over&&!(inc.place&&font.widthOfTextAtSize(pdfClean(inc.place),9)>P.placeW)){need8a=true;extra.push(full)}
+    (over?dl.slice(0,2).concat(["(continued on Attachment 8a)"]):dl).slice(0,3).forEach((l,i)=>put(P.desc[i][0],POS.textX,P.desc[i][1],l,POS.textW,9.5));
+    (whoL.length>2?[whoL[0],"(continued on Attachment 8a)"]:whoL).forEach((l,i)=>put(P.who[i][0],POS.textX,P.who[i][1],l,POS.textW,9.5));
+  });
+  if(need8a){X(POS.box8a);att.push(["Attachment 8a: incidents (PO-0100, Question 8)",extra.join("\n\n")])}
+  // Q9
+  s.relief.forEach(r=>POS.relief[r]&&X(POS.relief[r]));
+
+  // Attachment pages (only when something did not fit on the form)
+  let attPages=0;
+  const addAtt=(title,body)=>{
+    let page=doc.addPage([612,792]);attPages++;let y=90;
+    const head=()=>{page.drawText(title,{x:72,y:H-y,size:13,font:bold,color:rgb(0,0,0)});y+=20;page.drawText("To the Petition for an Order for Protection (PO-0100). Petitioner: ______________________  Case No.: ______________",{x:72,y:H-y,size:8.5,font,color:rgb(.25,.25,.25)});y+=24};
+    head();
+    wrap(body,468,10.5).forEach(l=>{if(y>720){page=doc.addPage([612,792]);attPages++;y=90;head()}page.drawText(l,{x:72,y:H-y,size:10.5,font,color:ink});y+=14.5});
+  };
+  att.forEach(([t,b])=>addAtt(t,b));
+  if(attPages)put(...[POS.pagesAttached[0],POS.pagesAttached[1],POS.pagesAttached[2]],String(attPages),24);
+
+  // Optional review notes follow the form and its attachments.
+  if(withNotes){
+    let pg,y;
+    const newNotesPage=()=>{
+      pg=doc.addPage([612,792]);y=90;
+      pg.drawText('Notes from "Before you sign" (not part of the court form)',{x:72,y:H-y,size:13,font:bold});y+=20;
+      pg.drawText("These are optional practice notes. Keep them separate from the court form.",{x:72,y:H-y,size:9,font,color:rgb(.25,.25,.25)});y+=26;
+    };
+    newNotesPage();
+    const reminders=notes();
+    for(const [kind,message] of reminders.length?reminders:[["ok",NO_REMINDERS]]){
+      const prefix=kind==="warn"?"PRIVACY: ":kind==="info"?"YOU MAY WANT TO CHECK: ":"";
+      const lines=wrap(prefix+message,468,10.5);
+      if(y+lines.length*14.5>720) newNotesPage();
+      for(const line of lines){
+        pg.drawText(line,{x:72,y:H-y,size:10.5,font,color:ink});y+=14.5;
+      }
+      y+=8;
+    }
+  }
+
+  // Margin stamp on every page. It sits in the blank top margin, so it never covers the court's text.
+  doc.getPages().forEach(p=>p.drawText("Prepared with Petition Review Flags, a class prototype (CS4535 Team 4) not connected to any court. Check every answer before you sign.",{x:56,y:H-26,size:7.5,font,color:rgb(.64,.07,.16)}));
+  doc.setTitle("PO-0100 with my answers (prepared with a class prototype)");
+  return await doc.save();
+}
+
+function saveBlob(bytes,name){
+  const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+async function downloadPdf(){
+  try{
+    if(!window.PDFLib)throw new Error("pdf-lib not loaded");
+    saveBlob(await buildOfficialPdf(incNotes),"PO-0100-with-my-answers.pdf");
+  }catch(err){
+    console.warn("Could not fill the official form, using the practice copy instead:",err);
+    if(!window.jspdf){alert("The PDF tool could not load. Check your internet connection and try again.");return}
+    buildPdf(incNotes).save("practice-copy-protection-order-petition.pdf");
+    alert("We could not open the court's form here, so this is a plain practice copy that follows the same questions. Opening this demo from its web address (not as a saved file) fixes that.");
+  }
+}
+const dlBox=()=>`<div class="dl"><h3>Take a copy with you</h3>
+  <p>Your answers on the court's PO-0100, made on your device. Nothing is uploaded.</p>
+  <p><b>Check every answer.</b> Names, case number, address and signature are left blank.</p>
+  <label><input type="checkbox" id="incnotes" ${incNotes?"checked":""}> Add the notes as a separate last page</label>
+  <button class="btn primary" id="dl" type="button">Download PO-0100 with my answers (PDF)</button></div>`;
+
+function render(){
+  if(step<0){$("#app").innerHTML=`<div class="gate"><h1>⚠ This is a demo, not the court's filing site</h1>
+    <ul><li>A <b>class project</b> (CS4535 Team 4), not connected to the Indiana courts.</li>
+    <li><b>Nothing here is filed or sent.</b> To file for real: <a href="https://www.in.gov/courts/selfservice/protection-orders/">in.gov/courts/selfservice/protection-orders</a>.</li>
+    <li>In danger now? Call <b>911</b>. 24-hour hotline: <b>1-800-332-7385</b>.</li>
+    <li>Example data is filled in. <b>Don't type real names, addresses or phone numbers.</b></li></ul>
+    <div class="nav"><button class="btn" id="watch2" type="button">Watch the 30-second overview</button><button class="btn primary" id="go" type="button">Start sample petition</button></div></div>`;return}
+  if(step>=STEPS.length){$("#app").innerHTML=`${demoLine()}<div class="gate"><h1>Demo complete: nothing was sent to a court</h1><p>No petition was filed. For a real order, see the <a href="https://www.in.gov/courts/selfservice/protection-orders/">Indiana courts' page</a> or call 1-800-332-7385.</p>${dlBox()}
+    <div class="nav"><button class="btn" id="restart" type="button">Restart demo</button></div></div>`;return}
+  $("#app").innerHTML=`<h1>Petition for an Order for Protection: walkthrough</h1>${stepBar()}${demoLine()}<section class="panel">${VIEWS[step]()}</section>
+   <div class="nav"><button class="btn" id="back" type="button">Back</button>${step===STEPS.length-1?`<button class="btn primary" id="next" type="button">Finish demo</button>`:`<button class="btn primary" id="next" type="button">${returnToReview?"Return to reminders":"Continue"}</button>`}</div>`;
+}
+
+document.addEventListener("click",e=>{
+  const id=e.target.id;
+  const reviewTarget=e.target.dataset.reviewTarget;
+  if(reviewTarget){
+    returnToReview=true;
+    const [fieldStep,selector]=REVIEW_FIELDS[reviewTarget]||[INCIDENT_STEP,"#"+reviewTarget];
+    step=fieldStep;
+    render();
+    $(selector)?.focus();
+  }
+  else if(id==="go"||id==="next"){
+    step=returnToReview?REVIEW_STEP:step+1;
+    returnToReview=false;
+    render();
+    scrollTo(0,0);
+  }
+  else if(id==="back"){returnToReview=false;step--;render();scrollTo(0,0)}
+  else if(id==="dl"){downloadPdf()}
+  else if(id==="restart"){s=example();step=-1;returnToReview=false;incNotes=false;render()}
+  else if(id==="add"){s.incidents.push({date:"",place:"",what:"",who:""});render()}
+  else if(e.target.dataset.rm!==undefined){s.incidents.splice(+e.target.dataset.rm,1);render()}
+  else if(id==="exit"){location.replace("https://www.weather.gov/")}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="incnotes")incNotes=t.checked;
+  else if(t.dataset.arr){const a=s[t.dataset.arr];t.checked?a.includes(t.value)||a.push(t.value):a.splice(a.indexOf(t.value),1)}
+  else if(t.name==="rel")s.rel=t.value;
+  else if(t.name==="county")s.county=t.value;
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.f)s[t.dataset.f]=t.value;
+  if(t.dataset.i!==undefined)s.incidents[t.dataset.i][t.dataset.k]=t.value;
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&e.repeat===false){if(window._esc&&Date.now()-window._esc<600)location.replace("https://www.weather.gov/");window._esc=Date.now()}});
+render();
+/* Overview popup */
+const ov={i:0,timer:null,type:null,scenes:[...document.querySelectorAll("#ov .scene")],reduce:matchMedia("(prefers-reduced-motion: reduce)").matches,opener:null};
+const TYPED="He waited by my car after my shift and followed me home. Call me at 317-555-0142 if needed.";
+function ovGo(i){
+  clearTimeout(ov.timer);clearInterval(ov.type);
+  ov.i=(i+ov.scenes.length)%ov.scenes.length;
+  ov.scenes.forEach((x,n)=>x.classList.toggle("on",n===ov.i));
+  document.querySelectorAll("#ov-dots i").forEach((d,n)=>d.classList.toggle("on",n<=ov.i));
+  $("#ov-cap").textContent=ov.scenes[ov.i].dataset.cap;
+  $("#ov-next").textContent=ov.i===ov.scenes.length-1?"Start over":"Next";
+  if(ov.i===0){const el=$("#typed");let k=0;el.textContent=ov.reduce?TYPED:"";
+    if(!ov.reduce)ov.type=setInterval(()=>{el.textContent=TYPED.slice(0,++k);if(k>=TYPED.length)clearInterval(ov.type)},35)}
+  if(!ov.reduce&&ov.i<ov.scenes.length-1)ov.timer=setTimeout(()=>ovGo(ov.i+1),ov.i===0?5200:4800);
+}
+function ovOpen(from){ov.opener=from||null;$("#ov").hidden=false;ovGo(0);$("#ov-skip").focus()}
+function ovClose(){clearTimeout(ov.timer);clearInterval(ov.type);$("#ov").hidden=true;($("#go")||ov.opener||document.body).focus?.()}
+$("#ov-next").onclick=()=>ovGo(ov.i+1);
+$("#ov-replay").onclick=()=>ovGo(0);
+$("#ov-skip").onclick=ovClose;
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")ovClose()});
+$("#ov").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.stopPropagation();ovClose();return}
+  if(e.key==="Tab"){const f=[...$("#ov").querySelectorAll("button")];const a=document.activeElement;
+    if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}
+});
+document.addEventListener("click",e=>{if(e.target.id==="watch"||e.target.id==="watch2")ovOpen(e.target)});
+ovOpen();
+</script>
 </body>
 </html>
